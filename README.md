@@ -1,8 +1,8 @@
 # 🦁 Animal Word Safari
 
-**เกมทบทวนภาษาอังกฤษ · ภาษาไทย · ดนตรี สำหรับเด็ก ป.2**
+**เกมทบทวนภาษาอังกฤษ · ภาษาไทย · คณิตศาสตร์ · ดนตรี สำหรับเด็ก ป.2**
 
-A colourful educational game for Primary 2 students covering English, Thai language, and Music. Includes spelling, phonics, grammar, reading, Thai syllables, consonant clusters, piano, listening games, collectible cartoon heroes, and a city builder.
+A colourful educational game for Primary 2 students covering English, Thai language, Mathematics (Division), and Music. Includes spelling, phonics, grammar, reading, Thai syllables, consonant clusters, division fact families, grouping, word problems, piano, listening games, collectible cartoon heroes, and a city builder.
 
 ---
 
@@ -10,6 +10,7 @@ A colourful educational game for Primary 2 students covering English, Thai langu
 
 - **English**: Word Builder, Sound Safari (phonics), Sight Word Splash, Grammar Jungle, Story Nest
 - **ภาษาไทย**: นับพยางค์, ชนิดของคำ, คำควบกล้ำ & อักษรนำ, การันต์ & คำพ้อง, อ่านจับใจความ
+- **คณิตศาสตร์ (Unit 9 Division)**: Fact Family, How Many Groups?, Division Facts, Word Problems, × and ÷ Friends
 - **ดนตรี**: เปียโนน้อย, นักสืบเสียง, เครื่องดนตรี, เล่นเพลง
 - ตัวละคร 6 แบบ + แต่งตัว + พลังพิเศษ
 - สร้างเมืองของตัวเอง (City Builder)

@@ -449,7 +449,7 @@ Object.assign(MODES, {
 
 /* ===================== MUSIC CORNER =====================
    เพิ่มเพลงใหม่ที่ SONGS, เครื่องดนตรีที่ INST, ของตกแต่งตัวละครที่ HERO_OPTS + heroSVG */
-const subj = m => m.mu ? 'mu' : m.th ? 'th' : 'en';
+const subj = m => m.math ? 'math' : m.mu ? 'mu' : m.th ? 'th' : 'en';
 const SOL = ['โด','เร','มี','ฟา','ซอล','ลา','ที','โด'], LET = ['C','D','E','F','G','A','B','C'];
 const FREQ = [261.63,293.66,329.63,349.23,392,440,493.88,523.25];
 function mtone(f,at,d,v,type){ try{
@@ -506,6 +506,118 @@ Object.assign(MODES, {
   mu_inst:{th:true,mu:true,name:'เครื่องดนตรี',sub:'ตี ดีด สี เป่า',ico:'🥁',c:'var(--m1)',
     build:()=>take(instQs(),8).map(x=>({type:'mc',tag:x.t,q:x.q,a:x.a,d:x.d,say:true,why:x.why}))},
   mu_song:{th:true,mu:true,name:'เล่นเพลง',sub:'กดคีย์ตามโน้ต',ico:'🎵',c:'var(--m4)',build:()=>songQs()}
+});
+
+/* ===================== MATH CONTENT (Unit 9 Division) ===================== */
+const GOOD_MATH = ['Great job!','Excellent!','Well done!','Super!','You got it!'];
+const isMath = () => !!(G && MODES[G.mode] && MODES[G.mode].math);
+
+// Fact Family data: [a, b, product]
+const FACT_FAMILIES = [
+  [2,6,12],[3,4,12],[2,8,16],[4,4,16],[2,9,18],[3,6,18],[2,10,20],[4,5,20],
+  [3,5,15],[3,7,21],[3,8,24],[4,6,24],[3,9,27],[3,10,30],[4,7,28],[5,5,25],
+  [5,6,30],[4,8,32],[5,7,35],[6,6,36],[4,9,36],[5,8,40],[6,7,42],[5,9,45]
+];
+
+function factFamilyQs(){
+  return take(FACT_FAMILIES,8).map(([a,b,p])=>{
+    const facts = [
+      `${a} × ${b} = ${p}`,
+      `${b} × ${a} = ${p}`,
+      `${p} ÷ ${a} = ${b}`,
+      `${p} ÷ ${b} = ${a}`
+    ];
+    // Ask one related fact
+    const askType = rnd(['mult','div','missing']);
+    if(askType==='mult'){
+      return {type:'mc',tag:'Fact Family',q:`Complete the fact family for ${a} and ${b}.\nWhat is ${a} × ${b}?`,a:String(p),d:take([p-2,p+2,p+a,p-b,p*2].filter(x=>x>0&&x!==p).map(String),3),say:true,why:`${a} × ${b} = ${p}. The family is: ${facts.join(', ')}`};
+    } else if(askType==='div'){
+      return {type:'mc',tag:'Fact Family',q:`Complete the fact family.\nWhat is ${p} ÷ ${a}?`,a:String(b),d:take([b+1,b-1,a,p-a].filter(x=>x>0&&x!==b).map(String),3),say:true,why:`${p} ÷ ${a} = ${b}. Related facts: ${facts.join(', ')}`};
+    } else {
+      return {type:'mc',tag:'Fact Family',q:`Which number completes this fact family?\n${a} × □ = ${p}`,a:String(b),d:take([b+1,b-1,a,p].filter(x=>x>0&&x!==b).map(String),3),say:true,why:`${a} × ${b} = ${p}`};
+    }
+  });
+}
+
+// Grouping / How many groups
+const GROUP_ITEMS = [
+  {item:'toy planes',emoji:'✈️',total:12,size:2},
+  {item:'toy trains',emoji:'🚂',total:12,size:3},
+  {item:'gummy bears',emoji:'🐻',total:10,size:2},
+  {item:'buttons',emoji:'🔘',total:18,size:3},
+  {item:'wraps',emoji:'🌯',total:9,size:3},
+  {item:'apples',emoji:'🍎',total:15,size:3},
+  {item:'stars',emoji:'⭐',total:16,size:4},
+  {item:'fish',emoji:'🐠',total:20,size:4},
+  {item:'flowers',emoji:'🌸',total:14,size:2},
+  {item:'cars',emoji:'🚗',total:16,size:2},
+  {item:'birds',emoji:'🐦',total:15,size:5},
+  {item:'cookies',emoji:'🍪',total:24,size:4}
+];
+
+function groupQs(){
+  return take(GROUP_ITEMS,8).map(g=>{
+    const groups = g.total / g.size;
+    return {type:'mc',tag:'Grouping',q:`There are ${g.total} ${g.item} ${g.emoji}.\nIf we put them into groups of ${g.size}, how many groups are there?`,a:String(groups),d:take([groups+1,groups-1,g.size,g.total-g.size].filter(x=>x>0&&x!==groups).map(String),3),say:true,why:`${g.total} ÷ ${g.size} = ${groups} groups.`};
+  });
+}
+
+// Simple division facts
+function divFactQs(){
+  const pairs = take(FACT_FAMILIES,8);
+  return pairs.map(([a,b,p])=>{
+    const qType = Math.random()<0.5;
+    if(qType){
+      return {type:'mc',tag:'Division Fact',q:`What is ${p} ÷ ${a}?`,a:String(b),d:take([b+1,b-1,a,p-a,b+2].filter(x=>x>0&&x!==b).map(String),3),say:true,why:`${p} ÷ ${a} = ${b} because ${a} × ${b} = ${p}.`};
+    } else {
+      return {type:'mc',tag:'Division Fact',q:`${p} ÷ □ = ${b}. What number goes in the box?`,a:String(a),d:take([a+1,a-1,b,p-b].filter(x=>x>0&&x!==a).map(String),3),say:true,why:`${p} ÷ ${a} = ${b}`};
+    }
+  });
+}
+
+// Word problems (sharing / grouping)
+const WORD_PROBS = [
+  {q:'Mia has 12 stickers. She shares them equally among 3 friends. How many stickers does each friend get?',a:'4',d:['3','6','2'],why:'12 ÷ 3 = 4'},
+  {q:'There are 18 apples. They are put into bags of 3. How many bags are needed?',a:'6',d:['5','9','3'],why:'18 ÷ 3 = 6'},
+  {q:'A farmer has 20 eggs. He puts 4 eggs in each box. How many boxes does he need?',a:'5',d:['4','6','8'],why:'20 ÷ 4 = 5'},
+  {q:'There are 15 children. They line up in rows of 5. How many rows are there?',a:'3',d:['5','4','2'],why:'15 ÷ 5 = 3'},
+  {q:'Ben has 24 crayons. He puts them into 6 equal groups. How many crayons are in each group?',a:'4',d:['3','6','5'],why:'24 ÷ 6 = 4'},
+  {q:'A pizza is cut into 8 slices. 4 friends share it equally. How many slices does each friend get?',a:'2',d:['4','3','1'],why:'8 ÷ 4 = 2'},
+  {q:'There are 16 flowers. Lily puts 2 flowers in each vase. How many vases does she need?',a:'8',d:['6','4','10'],why:'16 ÷ 2 = 8'},
+  {q:'Sam has 30 stickers. He gives 5 stickers to each of his friends. How many friends get stickers?',a:'6',d:['5','7','10'],why:'30 ÷ 5 = 6'},
+  {q:'There are 21 books. They are shared equally among 7 children. How many books does each child get?',a:'3',d:['4','2','7'],why:'21 ÷ 7 = 3'},
+  {q:'A teacher has 28 pencils. She gives 4 pencils to each student. How many students get pencils?',a:'7',d:['6','8','4'],why:'28 ÷ 4 = 7'}
+];
+
+function wordProbQs(){
+  return take(WORD_PROBS,8).map(x=>({type:'mc',tag:'Word Problem',q:x.q,a:x.a,d:x.d,say:true,why:x.why}));
+}
+
+// Multiplication & Division relationship
+function relatedQs(){
+  return take(FACT_FAMILIES,8).map(([a,b,p])=>{
+    const opts = [
+      {q:`If ${a} × ${b} = ${p}, what is ${p} ÷ ${b}?`,a:String(a)},
+      {q:`If ${a} × ${b} = ${p}, what is ${p} ÷ ${a}?`,a:String(b)},
+      {q:`Which multiplication fact is related to ${p} ÷ ${a} = ${b}?`,a:`${a} × ${b} = ${p}`}
+    ];
+    const o = rnd(opts);
+    let d;
+    if(o.a.includes('×')){
+      d = take([`${a} × ${a} = ${p}`,`${b} × ${b} = ${p}`,`${a} + ${b} = ${p}`],3);
+    } else {
+      d = take([String(+o.a+1),String(+o.a-1),String(p),String(a+b)].filter(x=>x!==o.a),3);
+    }
+    return {type:'mc',tag:'× and ÷',q:o.q,a:o.a,d,say:true,why:`Multiplication and division are related. ${a} × ${b} = ${p} and ${p} ÷ ${a} = ${b}.`};
+  });
+}
+
+Object.assign(MODES, {
+  math_family:{math:true,name:'Fact Family',sub:'Multiplication & Division facts',ico:'🔢',c:'var(--m1)',build:()=>factFamilyQs()},
+  math_group:{math:true,name:'How Many Groups?',sub:'Circle groups & divide',ico:'📦',c:'var(--m2)',build:()=>groupQs()},
+  math_div:{math:true,name:'Division Facts',sub:'Practise ÷ facts',ico:'➗',c:'var(--m3)',build:()=>divFactQs()},
+  math_word:{math:true,name:'Word Problems',sub:'Sharing & grouping stories',ico:'📝',c:'var(--m4)',build:()=>wordProbQs()},
+  math_related:{math:true,name:'× and ÷ Friends',sub:'Related facts',ico:'🤝',c:'var(--m5)',build:()=>relatedQs()}
 });
 
 /* ตัวละครสไตล์เกมต่อสู้ (ออกแบบเองทั้งหมด ไม่ใช่ตัวละครจากเกมใด) ตกแต่งได้ */
@@ -669,7 +781,7 @@ function viewKeys(q){
 }
 
 /* ===================== STATE & SCREENS ===================== */
-const S = {screen:'home', note:'', confirmReset:false, subject:['th','mu'].includes(save.subject)?save.subject:'en'};
+const S = {screen:'home', note:'', confirmReset:false, subject:['th','mu','math'].includes(save.subject)?save.subject:'en'};
 let G = null;
 
 function stars(n){ return '★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>'; }
@@ -685,10 +797,11 @@ function viewHome(){
   const sj = S.subject, hh = H();
   const tab = (s,l) => `<button class="tab ${sj===s?'on':''}" role="tab" aria-selected="${sj===s}" data-act="subject" data-s="${s}">${l}</button>`;
   const top = sj==='th' ? '<div class="countdown"><span>เนื้อหาสอบกลางภาค 2/2569 · ป.2 (AEP) · วิชา ท12101 ภาษาไทย 2<br>หน่วยที่ 6 มีน้ำใจ · 7 นักคิดสมองใส · 8 โลกร้อน</span></div>'
+    : sj==='math' ? '<div class="countdown"><span>Mathematics · Primary 2 · Unit 9 Division<br>Division · Fact Families · Grouping · Word Problems</span></div>'
     : sj==='mu' ? `<div class="herobanner">${heroSVG(hh,'happy')}<div><b>สวัสดี ${esc(hh.name||'นักดนตรีตัวน้อย')}!</b><span>🏆 ระดับ ${RANK(totalStars())} · เล่นเกมเพื่อสะสมดาว แล้วปลดล็อกตัวละครและของตกแต่งใหม่</span><div class="row"><button class="add" data-act="hero">ตกแต่งตัวละคร</button><button class="ghost" data-act="city">🏙️ สร้างเมือง</button></div></div></div>`
     : `<div class="countdown">${cd}</div>`;
   return `${S.note?`<div class="note" role="status">${esc(S.note)}</div>`:''}
-  <div class="tabs" role="tablist">${tab('en','English')}${tab('th','ภาษาไทย')}${tab('mu','ดนตรี')}</div>
+  <div class="tabs" role="tablist">${tab('en','English')}${tab('th','ภาษาไทย')}${tab('math','คณิต')}${tab('mu','ดนตรี')}</div>
   ${top}
   <div class="grid">${Object.entries(MODES).filter(([k,m])=>subj(m)===sj).map(([k,m])=>`
     <button class="mode" style="--c:${m.c}" data-act="start" data-mode="${k}">
@@ -876,7 +989,7 @@ app.addEventListener('click', e => {
   if(act==='next') return nextQ();
   if(act==='speak'){ return say(q.type==='spell'?q.w:q.q, isTh()?'th-TH':undefined); }
   if(act==='readpassage'){ return say(q.passage.text, isTh()?'th-TH':undefined); }
-  if(act==='subject'){ S.subject=['th','mu'].includes(b.dataset.s)?b.dataset.s:'en'; save.subject=S.subject; persist(); return render(); }
+  if(act==='subject'){ S.subject=['th','mu','math'].includes(b.dataset.s)?b.dataset.s:'en'; save.subject=S.subject; persist(); return render(); }
   if(act==='mplay'){ return mplay(q.play); }
   if(act==='listen'){ if(q.type==='song') playMelody(q.notes); else mtone(FREQ[q.a],0,.9,.25); return; }
   if(act==='hint'){ G.hint=!G.hint; return render(); }

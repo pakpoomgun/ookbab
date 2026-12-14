@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>Animal Word Safari · คำศัพท์ซาฟารี</title>
+<meta name="description" content="เกมทบทวนภาษาอังกฤษ ภาษาไทย และดนตรี สำหรับนักเรียนชั้นป.2 สนุก ได้ความรู้ มีตัวละครและสร้างเมืองได้">
+<meta name="theme-color" content="#1c9a58">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Word Safari">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<style>
+/* Layout: one column app. Header bar, then a grid of five habitat cards; play screen is a single large question card. */
+:root{
+  --bg:#e6f6ff; --surface:#ffffff; --fg:#12303d; --muted:#4a6876; --line:#c4e1ee;
+  --accent:#1c9a58; --accent-fg:#ffffff; --sun:#ffc533; --sun-fg:#3a2a00;
+  --good:#1c9a58; --good-bg:#d9f5e5; --bad:#d6393f; --bad-bg:#ffe1e0;
+  --m1:#ff7a59; --m2:#7a5cf0; --m3:#0ea5c6; --m4:#1c9a58; --m5:#e5a000;
+  --display:"Baloo 2","Mali","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Mali",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c2430; --surface:#143748; --fg:#eaf6fb; --muted:#9cc0cf; --line:#245468;
+  --accent:#3ccf86; --accent-fg:#052a19; --sun:#ffd35a; --sun-fg:#3a2a00;
+  --good:#3ccf86; --good-bg:#12432f; --bad:#ff7b80; --bad-bg:#4a1f26;
+  --m1:#ff8f72; --m2:#9a82ff; --m3:#31c1e0; --m4:#3ccf86; --m5:#ffc533; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c2430; --surface:#143748; --fg:#eaf6fb; --muted:#9cc0cf; --line:#245468;
+  --accent:#3ccf86; --accent-fg:#052a19; --sun:#ffd35a; --sun-fg:#3a2a00;
+  --good:#3ccf86; --good-bg:#12432f; --bad:#ff7b80; --bad-bg:#4a1f26;
+  --m1:#ff8f72; --m2:#9a82ff; --m3:#31c1e0; --m4:#3ccf86; --m5:#ffc533; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:700 18px/1.45 var(--body);
+  padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;min-width:0}
+h1{font:800 clamp(26px,6vw,36px)/1.05 var(--display);margin:0;text-wrap:balance}
+.brand small{color:var(--muted);font-weight:700;font-size:15px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:16px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.chip.star{background:var(--sun);border-color:var(--sun);color:var(--sun-fg)}
+.countdown{background:var(--surface);border:2px dashed var(--line);border-radius:18px;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.countdown b{font:800 30px/1 var(--display);color:var(--m1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px}
+.mode{background:var(--surface);border:3px solid var(--c);border-radius:22px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px;box-shadow:0 5px 0 var(--c);transition:transform .12s}
+.mode:hover{transform:translateY(-2px)} .mode:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
+.mode .ico{font-size:38px;line-height:1}
+.mode h2{font:800 24px/1.1 var(--display);margin:0;color:var(--c)}
+.mode p{margin:0;color:var(--muted);font-size:16px}
+.mode .best{margin-top:auto;font-size:22px;letter-spacing:2px;color:var(--sun)}
+.mode .best i{font-style:normal;color:var(--line)}
+.note{background:var(--bad-bg);border-radius:14px;padding:10px 14px}
+.bar{display:flex;align-items:center;gap:12px}
+.back{background:var(--surface);border:2px solid var(--line);border-radius:999px;min-height:44px;padding:6px 16px;font-weight:800}
+.prog{flex:1;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.qcard{background:var(--surface);border:3px solid var(--line);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:24px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c,var(--muted))}
+.say{background:var(--sun);color:var(--sun-fg);border-radius:999px;min-height:44px;padding:6px 16px;font-weight:800}
+.q{font:800 clamp(24px,5.5vw,32px)/1.25 var(--display);margin:0;text-wrap:balance}
+.blank{display:inline-block;min-width:3.2ch;border-bottom:4px solid var(--c,var(--accent));margin:0 4px}
+.passage{background:var(--bg);border-radius:16px;padding:14px 16px;font-weight:600;font-size:19px;line-height:1.6}
+.passage h3{font:800 20px var(--display);margin:0 0 4px}
+.opts{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:520px){.opts{grid-template-columns:1fr 1fr}}
+.opt{background:var(--bg);border:3px solid var(--line);border-radius:18px;min-height:64px;padding:10px 16px;font:800 22px/1.2 var(--display);text-align:left}
+.opt:hover:not(:disabled){border-color:var(--c,var(--accent))}
+.opt.good{background:var(--good-bg);border-color:var(--good)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);opacity:.8}
+.fb{min-height:28px;font-weight:800}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+.next{background:var(--accent);color:var(--accent-fg);border-radius:18px;min-height:56px;padding:10px 24px;font:800 22px var(--display);align-self:flex-end}
+.slots,.tiles{display:flex;flex-wrap:wrap;gap:12px}
+.slot{width:clamp(38px,11vw,54px);height:clamp(48px,13vw,62px);border-bottom:5px solid var(--line);display:flex;align-items:center;justify-content:center;font:800 clamp(26px,7vw,36px) var(--display)}
+.slot.on{border-color:var(--c)} .slot.wrong{color:var(--bad)} .slot.right{color:var(--good)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tile{width:clamp(46px,13vw,60px);height:clamp(52px,14vw,64px);background:var(--c);color:#fff;border-radius:14px;font:800 clamp(24px,7vw,32px) var(--display);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.tile:disabled{opacity:.25;box-shadow:none}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.ghost{background:var(--bg);border:2px solid var(--line);border-radius:999px;min-height:44px;padding:6px 16px;font-weight:800}
+.big{font-size:56px;line-height:1;letter-spacing:6px;color:var(--sun)}
+.big i{font-style:normal;color:var(--line)}
+.tabs{display:flex;gap:12px}
+.tab{flex:1;min-height:52px;border-radius:16px;border:3px solid var(--line);background:var(--surface);font:800 20px var(--display);color:var(--muted)}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.passage{white-space:pre-line}
+.hrow{display:flex;gap:12px;align-items:center}
+.hrow svg,.big-hero svg{width:84px;height:auto;flex:none;border-radius:20px;display:block}
+.big-hero svg{width:150px;margin:0 auto}
+.bubble{background:var(--bg);border-radius:16px;padding:10px 14px;font-weight:800;min-width:0;flex:1}
+.herobanner{display:flex;gap:14px;align-items:center;background:var(--surface);border:3px solid var(--line);border-radius:22px;padding:12px 16px}
+.herobanner svg{width:104px;height:auto;flex:none;border-radius:20px;display:block}
+.herobanner div{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.herobanner b{font:800 24px/1.1 var(--display)}
+.herobanner span{color:var(--muted);font-size:16px;font-weight:600}
+.herobig svg{width:min(240px,70vw);height:auto;display:block;border-radius:26px}
+.sw{width:48px;height:48px;border-radius:50%;border:4px solid var(--line)}
+.sw.sel{border-color:var(--fg);box-shadow:0 0 0 3px var(--sun)}
+.optchip{min-height:46px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:17px}
+.optchip.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.optchip:disabled{opacity:.55;cursor:not-allowed}
+.piano{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;height:180px}
+.key{background:#fff;color:#12303d;border:3px solid var(--line);border-radius:0 0 14px 14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding:0 0 10px;min-width:0;font:800 clamp(12px,3.6vw,19px)/1.1 var(--display)}
+.key small{font:800 12px var(--body);color:#4a6876;min-height:14px}
+.key:active{transform:translateY(3px)}
+.key.good{border-color:var(--good);box-shadow:inset 0 -14px 0 var(--good)}
+.key.bad{border-color:var(--bad);box-shadow:inset 0 -14px 0 var(--bad)}
+.key.hint{border-color:var(--sun);box-shadow:inset 0 -16px 0 var(--sun)}
+.key:disabled{opacity:.85}
+.seq{display:flex;gap:6px;flex-wrap:wrap}
+.n{min-width:40px;text-align:center;padding:4px 10px;border-radius:99px;background:var(--bg);border:2px solid var(--line);font:800 18px var(--display)}
+.n.done{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.n.cur{border-color:var(--sun);border-width:3px}
+.result{text-align:center;align-items:center}
+.result h2{font:800 34px var(--display);margin:0}
+.pane{background:var(--surface);border:3px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:20px}
+.pane h2{font:800 24px var(--display);margin:0}
+.pane p{margin:0;color:var(--muted);font-size:16px;font-weight:600}
+form{display:grid;gap:8px}
+label{font-size:15px;color:var(--muted)}
+input{font:600 18px var(--body);padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);min-width:0;width:100%}
+.add{background:var(--accent);color:var(--accent-fg);border-radius:14px;min-height:48px;font-weight:800;padding:8px 18px;justify-self:start}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:6px 8px 6px 12px;font-size:16px;min-width:0}
+.item span{min-width:0;overflow-wrap:anywhere}
+.item button{color:var(--bad);font-weight:800;min-height:40px;padding:0 10px}
+.cc{position:relative;aspect-ratio:1;min-width:0;padding:0;border-radius:8px;overflow:hidden;font-size:clamp(18px,5.4vw,32px);line-height:1}
+:root{--grass:#a6e09a;--road:#5d6b78;--water:#6cc5f0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--grass:#2f6b3f;--road:#3b4651;--water:#1f78a3}}
+:root[data-theme="dark"]{--grass:#2f6b3f;--road:#3b4651;--water:#1f78a3}
+.city{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:100%;max-width:560px;margin:0 auto;background:var(--line);padding:6px;border-radius:20px;border:3px solid var(--line)}
+.t-grass{background:var(--grass)}.t-road{background-color:var(--road)}.t-water{background:var(--water)}
+.cc:active{transform:scale(.93)}
+.cc .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.cc .em.sm{inset:1px auto auto 3px;display:block;font-size:.5em}
+.cc .ch{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center}
+.cc .ch svg{height:94%;width:auto;display:block}
+.cpanel{position:sticky;bottom:0;z-index:5;background:var(--surface);border:3px solid var(--line);border-radius:22px;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+.cpanel .tab{min-height:44px;font-size:17px}
+.pals{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 6px}
+.pal{flex:none;width:70px;min-height:80px;border-radius:16px;border:3px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px}
+.pal small{font-size:11px;line-height:1.1;color:var(--muted);text-align:center;font-weight:800}
+.pal.sel{border-color:var(--accent);background:var(--good-bg)}
+.pal:disabled{opacity:.5;cursor:not-allowed}
+.pv{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden}
+.pv svg{height:100%;width:auto;display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* Polish layer: offline system fonts, richer colour, softer depth, even spacing */
+:root{--display:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Trebuchet MS","Segoe UI",system-ui,sans-serif;--body:ui-rounded,"Segoe UI",system-ui,-apple-system,"Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;--shadow:0 10px 26px rgba(18,48,61,.12)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shadow:0 10px 26px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--shadow:0 10px 26px rgba(0,0,0,.35)}
+body{background:radial-gradient(circle at 8% -4%,color-mix(in srgb,var(--m3) 26%,transparent),transparent 42%),radial-gradient(circle at 100% 12%,color-mix(in srgb,var(--m1) 20%,transparent),transparent 38%),radial-gradient(circle at 50% 110%,color-mix(in srgb,var(--m2) 18%,transparent),transparent 45%),var(--bg);background-attachment:fixed;min-height:100vh}
+#app{display:flex;flex-direction:column;gap:30px}
+#app>*{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+header{padding:4px 2px}
+h1{background:linear-gradient(90deg,var(--m1),var(--m2) 60%,var(--m3));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.08))}
+.chip{box-shadow:0 3px 0 var(--line)}
+.chip.star{background:linear-gradient(180deg,#ffe07a,var(--sun));box-shadow:0 3px 0 #d79a00,0 0 18px rgba(255,197,51,.45)}
+.tabs{background:var(--surface);padding:8px;border-radius:24px;box-shadow:var(--shadow);gap:8px}
+.tab{border:0;background:transparent;min-height:50px;border-radius:18px}
+.tab.on{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent));box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 65%,#000)}
+.countdown,.herobanner,.pane,.qcard{box-shadow:var(--shadow);background:linear-gradient(165deg,var(--surface),color-mix(in srgb,var(--surface) 88%,var(--m3)))}
+.herobanner{padding:16px 18px;gap:18px;border-color:color-mix(in srgb,var(--m2) 40%,var(--line))}
+.herobanner svg,.herobig svg{box-shadow:0 6px 0 rgba(0,0,0,.15),0 10px 22px rgba(0,0,0,.2)}
+.grid{gap:30px}
+.mode{background:linear-gradient(160deg,var(--surface) 35%,color-mix(in srgb,var(--c) 20%,var(--surface)));box-shadow:0 6px 0 var(--c),var(--shadow);gap:8px;padding:18px;position:relative;overflow:hidden}
+.mode::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.mode .ico{width:68px;height:68px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:40px;background:color-mix(in srgb,var(--c) 22%,var(--surface));box-shadow:inset 0 -4px 0 rgba(0,0,0,.08);position:relative;z-index:1}
+.mode h2,.mode p,.mode .best{position:relative;z-index:1}
+.mode:active{box-shadow:0 2px 0 var(--c),var(--shadow)}
+.grid+.mode{display:grid;grid-template-columns:auto 1fr;column-gap:18px;row-gap:2px;align-items:center;width:100%;min-height:0}
+.grid+.mode .ico{grid-row:1/3}
+.back,.ghost{box-shadow:0 3px 0 var(--line)}
+.say{background:linear-gradient(180deg,#ffe07a,var(--sun));box-shadow:0 4px 0 #d79a00}
+.next,.add{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 78%,#fff),var(--accent));box-shadow:0 5px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.next:active,.add:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.prog{height:16px;box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
+.prog i{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.28) 0 8px,transparent 8px 16px),linear-gradient(90deg,var(--m3),var(--accent))}
+.qcard{border-color:color-mix(in srgb,var(--c,var(--line)) 55%,var(--line))}
+.opt{box-shadow:0 4px 0 var(--line);transition:transform .1s,box-shadow .1s}
+.opt:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 var(--c,var(--accent))}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.tile{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c))}
+.note{box-shadow:var(--shadow)}
+.city{background:linear-gradient(160deg,color-mix(in srgb,var(--m4) 35%,var(--line)),color-mix(in srgb,var(--m3) 35%,var(--line)));box-shadow:var(--shadow);gap:4px;padding:8px}
+.cc{border-radius:10px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.18)}
+.cc .em{filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.t-grass{background-image:radial-gradient(circle at 25% 30%,rgba(255,255,255,.18) 0 3px,transparent 4px),radial-gradient(circle at 72% 70%,rgba(0,0,0,.08) 0 3px,transparent 4px)}
+.t-water{background-image:repeating-linear-gradient(170deg,rgba(255,255,255,.22) 0 3px,transparent 3px 11px)}
+.cpanel{backdrop-filter:blur(8px)}
+.pal{box-shadow:0 3px 0 var(--line)}
+.pal.sel{box-shadow:0 3px 0 var(--accent)}
+</style>
+<style>body{margin:0}</style></head><body>
+<div class="wrap">
+  <header>
+    <div class="brand"><h1>Animal Word Safari</h1><small>English, Thai and Music · Primary 2</small></div>
+    <div class="tools">
+      <span class="chip star" id="total" aria-label="Total stars"></span>
+      <button class="chip" data-act="mute" id="mute"></button>
+      <button class="chip" data-act="parent">Parents</button>
+    </div>
+  </header>
+  <main id="app"></main>
+</div>
+<script>
+/* ===================== CONTENT =====================
+   To add more content later, add items to the lists below (or use the Parents page in the app).
+   spelling: {w:'word', h:'Hint sentence with ___', e:'optional emoji'}
+   hfw:      {a:'word', s:'Sentence with ___'}        (wrong choices are picked from other sight words)
+   grammar:  {t:'topic', q:'Question', a:'correct', d:['wrong','wrong']}
+   long vowels: add words to LONG[x].words ; reading: add to PASSAGES. */
+const PACK = {
+  spelling: [
+    {w:'beak',h:'A bird uses its ___ to pick up seeds.',e:'🐦'},
+    {w:'boat',h:'We sail across the lake in a ___.',e:'⛵'},
+    {w:'chain',h:'The dog is tied to a metal ___.',e:'⛓️'},
+    {w:'gray',h:'The elephant is big and ___.',e:'🐘'},
+    {w:'more',h:'Can I have ___ rice, please?'},
+    {w:'other',h:'One shoe is here. Where is the ___ shoe?'},
+    {w:'snail',h:'The ___ is slow and has a shell.',e:'🐌'},
+    {w:'speed',h:'The race car goes at top ___.',e:'🏎️'},
+    {w:'because',h:'I wear a coat ___ it is cold.'},
+    {w:'snowman',h:'We made a ___ with a carrot nose.',e:'⛄'}
+  ],
+  hfw: [
+    {a:'our',s:'We love ___ new puppy.'},
+    {a:'into',s:'The frog jumped ___ the pond.'},
+    {a:'find',s:'Can you ___ my red hat?'},
+    {a:'over',s:'The bird flew ___ the tall tree.'},
+    {a:'about',s:'Tell me ___ your day at school.'},
+    {a:'carry',s:'I can ___ my own school bag.'},
+    {a:'special',s:'Today is a ___ day. It is my birthday!'},
+    {a:'danger',s:'The sign says, "___! Stay away from the lion."'},
+    {a:'splendid',s:'Look at the rainbow. It looks ___!'}
+  ],
+  grammar: [
+    {t:'was / were',q:'The ducks ___ in the pond.',a:'were',d:['was']},
+    {t:'was / were',q:'The snail ___ very slow.',a:'was',d:['were']},
+    {t:'was / were',q:'I ___ happy at the zoo.',a:'was',d:['were']},
+    {t:'was / were',q:'We ___ at the beach yesterday.',a:'were',d:['was']},
+    {t:'has / have',q:'The bird ___ a long beak.',a:'has',d:['have']},
+    {t:'has / have',q:'I ___ two little cats.',a:'have',d:['has']},
+    {t:'has / have',q:'The elephants ___ big ears.',a:'have',d:['has']},
+    {t:'has / have',q:'She ___ a red boat.',a:'has',d:['have']},
+    {t:'go / do',q:'We ___ to the zoo on Friday.',a:'go',d:['do']},
+    {t:'go / do',q:'I ___ my homework every day.',a:'do',d:['go']},
+    {t:'go / do',q:'Let us ___ to the farm!',a:'go',d:['do']},
+    {t:'go / do',q:'Please ___ your best work.',a:'do',d:['go']},
+    {t:'Apostrophe',q:'Which is the short form of "do not"?',a:"don't",d:['dont',"do'nt"]},
+    {t:'Apostrophe',q:'Which is the short form of "is not"?',a:"isn't",d:['isnt',"is'nt"]},
+    {t:'Apostrophe',q:'Which is the short form of "I am"?',a:"I'm",d:['Im',"I'am"]},
+    {t:'Apostrophe',q:'Which is the short form of "can not"?',a:"can't",d:['cant',"ca'nt"]},
+    {t:'Capital letters',q:'Which sentence is written correctly?',a:'My cat is soft.',d:['my cat is soft.','My Cat is soft.']},
+    {t:'Capital letters',q:'Which sentence is written correctly?',a:'The snail is slow.',d:['the snail is slow.','The Snail Is slow.']},
+    {t:'Capital letters',q:'Which sentence is written correctly?',a:'We saw a whale.',d:['we saw a whale.','We Saw a whale.']},
+    {t:'End punctuation',q:'Which mark ends this sentence? "Where is my boat___"',a:'?',d:['.','!']},
+    {t:'End punctuation',q:'Which mark ends this sentence? "The snow is cold___"',a:'.',d:['?','!']},
+    {t:'End punctuation',q:'Which mark ends this sentence? "Wow, what a big whale___"',a:'!',d:['?','.']},
+    {t:'Proper nouns',q:'Which word needs a capital letter? "I saw a dog named max."',a:'max',d:['saw','dog']},
+    {t:'Proper nouns',q:'Which word needs a capital letter? "My friend lily has a pet frog."',a:'lily',d:['friend','frog']},
+    {t:'Proper nouns',q:'Which one is a proper noun (a special name)?',a:'Mia',d:['girl','teacher']}
+  ]
+};
+const LONG = {
+  a:{label:'/a/',spell:'a, ai, ay',words:['May','rain','play','tail','day','train','gray','chain','snail','mail']},
+  e:{label:'/e/',spell:'e, ee, ea, ie',words:['bee','sea','tree','eat','meet','field','speed','beak','leaf','she']},
+  o:{label:'/o/',spell:'o, oa, ow, oe',words:['row','float','boat','snow','toe','goat','coat','road','go','no']}
+};
+const SHORT = ['cat','dog','pig','sun','hat','bed','hen','cup','bus','sit','map','fox','pen','box'];
+const PASSAGES = [
+  {title:'Sam the Snail',text:'Sam the snail lived in a garden. One rainy day, Sam wanted to find a special leaf. He crawled over a rock and into the grass. A big gray bird came near, so Sam hid in his shell. When the bird flew away, Sam found a green leaf. He ate it and felt happy.',
+   qs:[
+    {t:'Plot',q:'Who is the story about?',a:'Sam the snail',d:['A gray bird','A green leaf']},
+    {t:'Key detail',q:'What color was the bird?',a:'Gray',d:['Green','Red']},
+    {t:'Sequence',q:'What did Sam do when the bird came near?',a:'He hid in his shell',d:['He ate a leaf','He crawled over a rock']},
+    {t:'Sequence',q:'What happened after the bird flew away?',a:'Sam found a green leaf',d:['Sam went to sleep','It started to rain']},
+    {t:'Main idea',q:'What is the story mostly about?',a:'A snail finds a leaf and stays safe',d:['A bird builds a nest','A garden with many rocks']}]},
+  {title:'The Snowman',text:'Mia and Ben made a snowman. They gave him a carrot nose and two black stones for eyes. Then it began to snow more. Mia put her red scarf around the snowman. "Now he will be warm!" she said. Ben took a photo of their splendid snowman.',
+   qs:[
+    {t:'Key detail',q:'What did they use for the nose?',a:'A carrot',d:['A stone','A scarf']},
+    {t:'Sequence',q:'What did the children do first?',a:'They made a snowman',d:['They took a photo','They put on a scarf']},
+    {t:'Plot',q:'Why did Mia put her scarf on the snowman?',a:'So he would be warm',d:['Because she was cold','Because it was lost']},
+    {t:'Key detail',q:'Who took the photo?',a:'Ben',d:['Mia','The snowman']},
+    {t:'Main idea',q:'What is the story mostly about?',a:'Two children make a snowman',d:['A boy loses a photo','A girl goes to school']}]},
+  {title:'The Little Duck',text:'A little duck lived by a big pond. Every day, she swam with her friends. One morning, the duck saw a fish jump over the water. "That is amazing!" she said. She tried to jump too, but she only made a big splash. Her friends laughed, and the duck laughed too.',
+   qs:[
+    {t:'Key detail',q:'Where did the little duck live?',a:'By a big pond',d:['In a tree','On a farm']},
+    {t:'Plot',q:'What did the duck see one morning?',a:'A fish jump',d:['A frog sing','A boat sail']},
+    {t:'Sequence',q:'What happened after the duck tried to jump?',a:'She made a big splash',d:['She flew away','She found a fish']},
+    {t:'Main idea',q:'What is the story mostly about?',a:'A duck tries to jump like a fish',d:['A fish learns to swim','A pond dries up']}]}
+];
+
+/* ===================== HELPERS ===================== */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const take = (a,n) => shuffle(a).slice(0,n);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blankify = s => esc(s).replace(/_{3,}/g,'<span class="blank">&nbsp;</span>');
+
+let save = {stars:{}, mute:false, custom:{spelling:[],hfw:[],grammar:[]}};
+try { const raw = localStorage.getItem('animalWordSafari'); if(raw){ const p=JSON.parse(raw); save = Object.assign(save,p); save.custom = Object.assign({spelling:[],hfw:[],grammar:[]}, p.custom||{}); } } catch(e){}
+const persist = () => { try{ localStorage.setItem('animalWordSafari', JSON.stringify(save)); }catch(e){} };
+
+function say(text,lang){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/_{3,}/g,' blank '));
+    u.lang=lang||'en-US'; u.rate=.8; speechSynthesis.speak(u);
+  }catch(e){}
+}
+let ac;
+function tone(f,d,t){ if(save.mute) return; try{
+  ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(), g=ac.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.value=.08;
+  o.connect(g); g.connect(ac.destination); const s=ac.currentTime+(t||0); o.start(s); g.gain.exponentialRampToValueAtTime(.0001,s+d); o.stop(s+d);
+}catch(e){} }
+const sfxGood = () => { tone(660,.15); tone(880,.22,.12); };
+const sfxBad = () => tone(190,.28);
+
+/* ===================== MODES ===================== */
+const MODES = {
+  spelling:{name:'Word Builder',sub:'Listen, then build the word.',ico:'🐌',c:'var(--m1)',
+    build(){ return take([...PACK.spelling,...save.custom.spelling],8).map(x=>({type:'spell',tag:'Spelling',w:x.w.toLowerCase(),h:x.h||'',e:x.e||''})); }},
+  phonics:{name:'Sound Safari',sub:'Find the long vowel sound.',ico:'🦜',c:'var(--m2)',
+    build(){ const out=[]; for(let i=0;i<8;i++){ const k=rnd(Object.keys(LONG)), g=LONG[k], a=rnd(g.words);
+      out.push({type:'mc',tag:'Phonics · '+g.spell,q:`Which word has the long ${g.label} sound?`,a,d:take(SHORT,3),say:true,speakOpts:true,
+        why:`"${a}" has the long ${g.label} sound.`}); } return out; }},
+  hfw:{name:'Sight Word Splash',sub:'Pick the missing word.',ico:'🐠',c:'var(--m3)',
+    build(){ const pool=[...PACK.hfw,...save.custom.hfw]; return take(pool,8).map(x=>{
+      const others=[...new Set(pool.map(p=>p.a))].filter(w=>w!==x.a);
+      return {type:'mc',tag:'Sight word',q:x.s,a:x.a,d:take(others,2),say:true,big:true,why:x.s.replace(/_{3,}/,x.a)}; }); }},
+  grammar:{name:'Grammar Jungle',sub:'Was, have, capitals and more.',ico:'🐒',c:'var(--m4)',
+    build(){ return take([...PACK.grammar,...save.custom.grammar],8).map(x=>({type:'mc',tag:'Grammar · '+(x.t||'Mixed'),q:x.q,a:x.a,d:x.d,say:true})); }},
+  reading:{name:'Story Nest',sub:'Read the story and answer.',ico:'🦉',c:'var(--m5)',
+    build(){ const p=rnd(PASSAGES); return p.qs.map(x=>({type:'mc',tag:'Reading · '+x.t,q:x.q,a:x.a,d:x.d,passage:p,say:true})); }}
+};
+
+/* ===================== THAI CONTENT (วิชา ท12101 ภาษาไทย 2) =====================
+   เพิ่มเนื้อหาได้ที่นี่ ทุกข้อใช้รูปแบบ {t:'หัวข้อ', q:'คำถาม', a:'คำตอบที่ถูก', d:['ตัวเลือกผิด','ตัวเลือกผิด']} */
+const GOOD_TH = ['เก่งมาก!','ถูกต้อง!','สุดยอด!','ยอดเยี่ยม!','เยี่ยมไปเลย!'];
+const isTh = () => !!(G && MODES[G.mode] && MODES[G.mode].th);
+const mcTh = (arr,n) => take(arr,n).map(x=>({type:'mc',tag:'ไทย · '+x.t,q:x.q,a:x.a,d:x.d,say:true,why:x.why}));
+
+/* หน่วยที่ 6: คำและพยางค์ / ชนิดของคำ */
+const SYL = [['ปลา','ปลา',1],['ช้าง','ช้าง',1],['นก','นก',1],['แมว','แมว',1],['โรงเรียน','โรง-เรียน',2],['มะม่วง','มะ-ม่วง',2],['ผีเสื้อ','ผี-เสื้อ',2],['แม่น้ำ','แม่-น้ำ',2],['ตลาด','ตะ-หลาด',2],['ดอกไม้','ดอก-ไม้',2],['นาฬิกา','นา-ฬิ-กา',3],['โทรศัพท์','โท-ระ-สับ',3],['จักรยาน','จัก-กระ-ยาน',3]];
+const sylQs = () => [
+  ...SYL.map(([w,sp,n])=>({t:'พยางค์',q:`คำว่า "${w}" มีกี่พยางค์?`,a:n+' พยางค์',d:[1,2,3].filter(x=>x!==n).map(x=>x+' พยางค์'),why:`"${w}" อ่านว่า ${sp} มี ${n} พยางค์`})),
+  {t:'พยางค์',q:'พยางค์ คืออะไร?',a:'เสียงที่เปล่งออกมาแต่ละครั้ง',d:['ตัวอักษรหนึ่งตัว','ประโยคหนึ่งประโยค']}
+];
+const POS = ['คำนาม','คำสรรพนาม','คำกริยา','คำวิเศษณ์'];
+const POS_WORDS = [['แมว',0],['ครู',0],['โรงเรียน',0],['ดอกไม้',0],['ฉัน',1],['เธอ',1],['เขา',1],['วิ่ง',2],['กิน',2],['นอน',2],['สวย',3],['ใหญ่',3],['เร็ว',3]];
+const POS_SENT = [
+  ['น้องอ่านหนังสือ','อ่าน',['น้อง','หนังสือ'],2],['นกบินสูง','บิน',['นก','สูง'],2],
+  ['ฉันรักแม่','ฉัน',['รัก','แม่'],1],['เขาไปโรงเรียน','เขา',['ไป','โรงเรียน'],1],
+  ['ดอกไม้บานสวย','สวย',['ดอกไม้','บาน'],3],['เด็กวิ่งเร็ว','เร็ว',['เด็ก','วิ่ง'],3]
+];
+const posQs = () => [
+  ...POS_WORDS.map(([w,i])=>({t:'ชนิดของคำ',q:`คำว่า "${w}" เป็นคำชนิดใด?`,a:POS[i],d:POS.filter((_,j)=>j!==i),why:`"${w}" เป็น${POS[i]}`})),
+  ...POS_SENT.map(([s,a,d,i])=>({t:'ชนิดของคำ',q:`เลือก${POS[i]}ในประโยค "${s}"`,a,d,why:`"${a}" เป็น${POS[i]}`}))
+];
+
+/* หน่วยที่ 7: คำควบกล้ำ / อักษรนำ */
+const CL = [['กลอง','กล'],['ครู','คร'],['ปลา','ปล'],['พริก','พร'],['ขวด','ขว'],['กวาง','กว'],['คลอง','คล'],['พลอย','พล'],['ตรง','ตร'],['ปลูก','ปล']];
+const CL_L = ['กร','กล','กว','คร','คล','ขว','ปร','ปล','พร','พล','ตร'];
+const NOCL = ['บ้าน','นก','ช้าง','รถ','ดอกไม้','ปู','แมว','เรือ'];
+const LEAD = [['หนู','ห นำ น'],['หมา','ห นำ ม'],['หมี','ห นำ ม'],['หวาน','ห นำ ว'],['หลาย','ห นำ ล'],['อยู่','อ นำ ย'],['อย่า','อ นำ ย'],['อยาก','อ นำ ย']];
+const NOLEAD = ['นก','ช้าง','แมว','เรือ','บ้าน','รถ'];
+const consQs = () => [
+  ...CL.map(([w,l])=>({t:'คำควบกล้ำ',q:'ข้อใดเป็นคำควบกล้ำ?',a:w,d:take(NOCL,3),why:`"${w}" ควบกล้ำด้วย ${l}`})),
+  ...CL.map(([w,l])=>({t:'คำควบกล้ำ',q:`คำว่า "${w}" ควบกล้ำด้วยตัวอักษรใด?`,a:l,d:take(CL_L.filter(x=>x!==l),2)})),
+  ...LEAD.map(([w,r])=>({t:'อักษรนำ',q:'ข้อใดเป็นอักษรนำ?',a:w,d:take(NOLEAD,3),why:`"${w}" เป็นอักษรนำ (${r})`}))
+];
+
+/* หน่วยที่ 8: ตัวการันต์ / คำพ้องรูป พ้องเสียง */
+const KAR = ['จันทร์','เสาร์','ศุกร์','สัตว์','อาทิตย์'];
+const NOKAR = ['ดาว','ปลา','แมว','บ้าน','นก','ช้าง'];
+const KAR_L = [['เสาร์','ร',['ส']],['ศุกร์','ร',['ศ','ก']],['สัตว์','ว',['ส','ต']]];
+const miscQs = () => [
+  ...KAR.map(w=>({t:'ตัวการันต์',q:'ข้อใดมีตัวการันต์?',a:w,d:take(NOKAR,3),why:`"${w}" มีตัวการันต์ ซึ่งไม่ออกเสียง`})),
+  ...KAR_L.map(([w,a,d])=>({t:'ตัวการันต์',q:`ตัวการันต์ในคำว่า "${w}" คือตัวใด?`,a,d})),
+  {t:'ตัวการันต์',q:'ตัวการันต์ คืออะไร?',a:'ตัวอักษรที่มี ์ อยู่ข้างบนและไม่ออกเสียง',d:['ตัวอักษรที่ออกเสียงดังเสมอ','ตัวอักษรที่เป็นสระ']},
+  {t:'คำพ้องเสียง',q:'คำที่อ่านเหมือนกัน แต่เขียนต่างกัน เรียกว่าอะไร?',a:'คำพ้องเสียง',d:['คำพ้องรูป','คำควบกล้ำ']},
+  {t:'คำพ้องรูป',q:'คำที่เขียนเหมือนกัน แต่ความหมายต่างกัน เรียกว่าอะไร?',a:'คำพ้องรูป',d:['คำพ้องเสียง','อักษรนำ']},
+  {t:'คำพ้องเสียง',q:'คู่คำใดเป็นคำพ้องเสียง?',a:'สี - ศรี',d:['ปลา - ปู','ช้าง - ม้า']},
+  {t:'คำพ้องเสียง',q:'คู่คำใดเป็นคำพ้องเสียง?',a:'พัน - พรรณ',d:['แม่ - พ่อ','นก - หนู']},
+  {t:'คำพ้องเสียง',q:'คู่คำใดเป็นคำพ้องเสียง?',a:'จัน - จันทร์',d:['รถ - เรือ','กิน - นอน']},
+  {t:'คำพ้องรูป',q:'ประโยคใด "ตา" หมายถึงอวัยวะที่ใช้มอง?',a:'ฉันลืมตามองดูดาว',d:['ตาพาหลานไปตลาด','ป้าซื้อน้ำตาล']}
+];
+
+/* อ่านจับใจความ: ร้อยแก้ว และ ร้อยกรอง */
+const TH_PASSAGES = [
+  {title:'น้ำใจของฝน',text:'ฝนเห็นเพื่อนทำดินสอหล่น เธอรีบเก็บให้เพื่อน เพื่อนยิ้มแล้วบอกว่า ขอบคุณ ตอนพักเที่ยง ฝนแบ่งขนมให้เพื่อนที่ลืมเอาเงินมา ทุกคนในห้องชอบฝน เพราะฝนมีน้ำใจ',
+   qs:[
+    {t:'ตัวละคร',q:'เรื่องนี้เกี่ยวกับใคร?',a:'ฝน',d:['ขนม','คุณครู']},
+    {t:'รายละเอียด',q:'ฝนเก็บอะไรให้เพื่อน?',a:'ดินสอ',d:['ขนม','เงิน']},
+    {t:'ลำดับเหตุการณ์',q:'ตอนพักเที่ยง ฝนทำอะไร?',a:'แบ่งขนมให้เพื่อน',d:['เก็บดินสอให้เพื่อน','กลับบ้าน']},
+    {t:'เหตุผล',q:'ทำไมทุกคนในห้องจึงชอบฝน?',a:'เพราะฝนมีน้ำใจ',d:['เพราะฝนเรียนเก่ง','เพราะฝนมีขนมเยอะ']},
+    {t:'ใจความสำคัญ',q:'เรื่องนี้สอนว่าอะไร?',a:'ควรมีน้ำใจต่อผู้อื่น',d:['ควรเก็บขนมไว้คนเดียว','ควรลืมเอาเงินมา']}]},
+  {title:'ต้นช่างคิด',text:'กระถางต้นไม้ใบใหญ่หนักมาก ต้นยกคนเดียวไม่ไหว ต้นนั่งคิดอยู่พักหนึ่ง แล้วเอาท่อนไม้กลม ๆ มาวางไว้ใต้กระถาง จากนั้นเขาค่อย ๆ ดันกระถางไป กระถางเลื่อนไปได้ง่ายขึ้น ต้นดีใจที่คิดวิธีนี้ได้',
+   qs:[
+    {t:'ปัญหา',q:'ปัญหาของต้นคืออะไร?',a:'ยกกระถางคนเดียวไม่ไหว',d:['ทำดินสอหาย','ลืมเอาเงินมา']},
+    {t:'รายละเอียด',q:'ต้นเอาอะไรมาวางไว้ใต้กระถาง?',a:'ท่อนไม้กลม ๆ',d:['ก้อนหิน','ผ้าห่ม']},
+    {t:'ลำดับเหตุการณ์',q:'หลังจากวางท่อนไม้แล้ว ต้นทำอะไร?',a:'ค่อย ๆ ดันกระถาง',d:['ยกกระถางขึ้น','เดินกลับบ้าน']},
+    {t:'เหตุผล',q:'ทำไมต้นจึงดีใจ?',a:'เขาคิดวิธีเลื่อนกระถางได้',d:['เขาได้ขนม','เขาได้ของขวัญ']},
+    {t:'ใจความสำคัญ',q:'เรื่องนี้สอนว่าอะไร?',a:'ควรคิดหาวิธีแก้ปัญหา',d:['ควรนอนให้มาก','ควรซื้อกระถางใหม่']}]},
+  {title:'ช่วยกันลดโลกร้อน',text:'ตอนนี้อากาศร้อนมากเพราะโลกร้อนขึ้น คุณครูบอกว่าเราช่วยโลกได้ โดยปิดไฟเมื่อไม่ใช้ ปลูกต้นไม้ และใช้ถุงผ้า หนูนิดจึงปลูกต้นไม้หนึ่งต้นที่หน้าบ้าน',
+   qs:[
+    {t:'เหตุผล',q:'ตอนนี้อากาศร้อนมากเพราะอะไร?',a:'โลกร้อนขึ้น',d:['ฝนตกหนัก','ต้นไม้เยอะ']},
+    {t:'รายละเอียด',q:'ข้อใดเป็นวิธีช่วยโลก?',a:'ใช้ถุงผ้า',d:['เปิดไฟทิ้งไว้','ทิ้งขยะลงแม่น้ำ']},
+    {t:'รายละเอียด',q:'หนูนิดปลูกอะไร?',a:'ต้นไม้',d:['ข้าว','ผัก']},
+    {t:'รายละเอียด',q:'หนูนิดปลูกต้นไม้ที่ไหน?',a:'หน้าบ้าน',d:['ที่โรงเรียน','ริมแม่น้ำ']},
+    {t:'ใจความสำคัญ',q:'เรื่องนี้บอกอะไร?',a:'เราทุกคนช่วยลดโลกร้อนได้',d:['อากาศร้อนดี','ต้นไม้ไม่สำคัญ']}]},
+  {title:'ต้นไม้ให้ร่มเงา (บทกลอน)',text:'ต้นไม้ให้ร่มเงา\nช่วยเรามีลมเย็น\nปลูกกันไว้ทุกวัน\nโลกจะเย็นสบาย',
+   qs:[
+    {t:'รายละเอียด',q:'ต้นไม้ให้อะไรกับเรา?',a:'ร่มเงา',d:['ขนม','ของเล่น']},
+    {t:'รายละเอียด',q:'ถ้าเราปลูกต้นไม้ โลกจะเป็นอย่างไร?',a:'เย็นสบาย',d:['ร้อนขึ้น','มืดลง']},
+    {t:'ความหมาย',q:'บทกลอนนี้บอกให้เราทำอะไร?',a:'ปลูกต้นไม้',d:['ทิ้งขยะ','เปิดไฟทิ้งไว้']},
+    {t:'ใจความสำคัญ',q:'ใจความสำคัญของบทกลอนคือข้อใด?',a:'การปลูกต้นไม้ช่วยให้โลกเย็นลง',d:['ต้นไม้ชอบน้ำ','ลมพัดแรง']}]}
+];
+
+Object.assign(MODES, {
+  th_syl:{th:true,name:'นับพยางค์',sub:'คำและพยางค์',ico:'🥁',c:'var(--m1)',build:()=>mcTh(sylQs(),8)},
+  th_pos:{th:true,name:'ชนิดของคำ',sub:'นาม สรรพนาม กริยา วิเศษณ์',ico:'🐘',c:'var(--m3)',build:()=>mcTh(posQs(),8)},
+  th_cons:{th:true,name:'ควบกล้ำ และอักษรนำ',sub:'คำควบกล้ำ อักษรนำ',ico:'🐸',c:'var(--m2)',build:()=>mcTh(consQs(),8)},
+  th_misc:{th:true,name:'การันต์ และคำพ้อง',sub:'ตัวการันต์ พ้องรูป พ้องเสียง',ico:'🐢',c:'var(--m4)',build:()=>mcTh(miscQs(),8)},
+  th_read:{th:true,name:'อ่านจับใจความ',sub:'ร้อยแก้ว และร้อยกรอง',ico:'📖',c:'var(--m5)',
+    build(){ const p=rnd(TH_PASSAGES); return p.qs.map(x=>({type:'mc',tag:'ไทย · '+x.t,q:x.q,a:x.a,d:x.d,passage:p,say:true})); }}
+});
+
+/* ===================== MUSIC CORNER =====================
+   เพิ่มเพลงใหม่ที่ SONGS, เครื่องดนตรีที่ INST, ของตกแต่งตัวละครที่ HERO_OPTS + heroSVG */
+const subj = m => m.mu ? 'mu' : m.th ? 'th' : 'en';
+const SOL = ['โด','เร','มี','ฟา','ซอล','ลา','ที','โด'], LET = ['C','D','E','F','G','A','B','C'];
+const FREQ = [261.63,293.66,329.63,349.23,392,440,493.88,523.25];
+function mtone(f,at,d,v,type){ try{
+  ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended') ac.resume();
+  const o=ac.createOscillator(), g=ac.createGain(); o.type=type||'triangle'; o.frequency.value=f;
+  const s=ac.currentTime+at; g.gain.setValueAtTime(v,s); g.gain.exponentialRampToValueAtTime(.0001,s+d);
+  o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s+d+.02);
+}catch(e){} }
+function mplay(sp){
+  if(sp.kind==='pair') sp.f.forEach((f,i)=>mtone(f,i*.9,.7,.22));
+  else if(sp.kind==='vol') sp.v.forEach((v,i)=>mtone(330,i*.9,.7,v));
+  else if(sp.kind==='dir') sp.f.forEach((f,i)=>mtone(f,i*.6,.5,.22));
+  else if(sp.kind==='tempo'){ let t=0; sp.bpm.forEach(b=>{ const gap=60/b; for(let i=0;i<4;i++) mtone(900,t+i*gap,.06,.2,'square'); t+=4*gap+.9; }); }
+}
+const playMelody = notes => notes.forEach((n,i)=>mtone(FREQ[n],i*.45,.6,.22));
+
+const SONGS = [
+  {name:'Hot Cross Buns',notes:[2,1,0,2,1,0]},
+  {name:'Mary Had a Little Lamb',notes:[2,1,0,1,2,2,2]},
+  {name:'Twinkle Twinkle',notes:[0,0,4,4,5,5,4]},
+  {name:'Ode to Joy',notes:[2,2,3,4,4,3,2,1,0,0,1,2,2,1,1]}
+];
+const songQs = () => SONGS.map(s=>({type:'song',tag:'เล่นเพลง',name:s.name,notes:s.notes}));
+const notesQs = () => { const out=[]; for(let i=0;i<8;i++){
+  if(i%3===2){ const s=Math.floor(Math.random()*5);
+    out.push({type:'keys',tag:'เปียโน · ต่อบันไดเสียง',q:`ต่อบันไดเสียง: ${SOL[s]} ${SOL[s+1]} ${SOL[s+2]} ...`,a:s+3,blind:true,why:`ต่อด้วย ${SOL[s+3]} (${LET[s+3]})`});
+  } else { const n=Math.floor(Math.random()*7);
+    out.push({type:'keys',tag:'เปียโน · หาคีย์',q:`กดคีย์ "${SOL[n]}" (${LET[n]})`,a:n,blind:Math.random()<.5,why:`${SOL[n]} คือ ${LET[n]}`}); }
+} return out; };
+const detectQs = () => { const out=[], kinds=['pitch','vol','tempo','dir'];
+  for(let i=0;i<8;i++){ const k=kinds[i%4], f=Math.random()<.5;
+    if(k==='pitch'){ let a,b; do{ a=Math.floor(Math.random()*8); b=Math.floor(Math.random()*8); }while(Math.abs(a-b)<2);
+      const w=FREQ[a]>FREQ[b]?1:2;
+      out.push({type:'mc',tag:'นักสืบเสียง · สูงต่ำ',q:'ฟังเสียง 2 เสียง เสียงไหนสูงกว่า?',a:'เสียงที่ '+w,d:['เสียงที่ '+(3-w)],play:{kind:'pair',f:[FREQ[a],FREQ[b]]},say:true,why:'เสียงสูงจะแหลม เสียงต่ำจะทุ้ม'}); }
+    else if(k==='vol'){ const w=f?1:2;
+      out.push({type:'mc',tag:'นักสืบเสียง · ดังเบา',q:'ฟังเสียง 2 เสียง เสียงไหนดังกว่า?',a:'เสียงที่ '+w,d:['เสียงที่ '+(3-w)],play:{kind:'vol',v:f?[.3,.04]:[.04,.3]},say:true,why:'เสียงดังฟังชัด เสียงเบาฟังค่อย ๆ'}); }
+    else if(k==='tempo'){ const w=f?1:2;
+      out.push({type:'mc',tag:'นักสืบเสียง · เร็วช้า',q:'ฟังจังหวะ 2 ชุด ชุดไหนเร็วกว่า?',a:'ชุดที่ '+w,d:['ชุดที่ '+(3-w)],play:{kind:'tempo',bpm:f?[150,70]:[70,150]},say:true,why:'จังหวะเร็วจะถี่ จังหวะช้าจะห่าง'}); }
+    else { const s=Math.floor(Math.random()*4), st=1+Math.floor(Math.random()*2), t=['up','down','same'][Math.floor(Math.random()*3)];
+      const base=t==='same'?[s,s,s]:[s,s+st,s+2*st], ns=t==='down'?base.slice().reverse():base;
+      const L={up:'ไล่เสียงขึ้น',down:'ไล่เสียงลง',same:'เสียงเท่ากัน'};
+      out.push({type:'mc',tag:'นักสืบเสียง · ขึ้นลง',q:'ฟังเสียง 3 เสียง เสียงเป็นอย่างไร?',a:L[t],d:Object.keys(L).filter(x=>x!==t).map(x=>L[x]),play:{kind:'dir',f:ns.map(n=>FREQ[n])},say:true,why:'ลองฟังอีกครั้งว่าเสียงสูงขึ้นหรือต่ำลง'}); }
+  } return shuffle(out); };
+const INST = [['กลอง','🥁','ตี'],['ระนาด','','ตี'],['ฆ้อง','','ตี'],['ขลุ่ย','','เป่า'],['แคน','','เป่า'],['ทรัมเป็ต','🎺','เป่า'],['กีตาร์','🎸','ดีด'],['จะเข้','','ดีด'],['ไวโอลิน','🎻','สี'],['ซออู้','','สี'],['ซอด้วง','','สี']];
+const METH = ['ตี','ดีด','สี','เป่า'];
+const instQs = () => [
+  ...INST.map(([n,e,m])=>({t:'เครื่องดนตรี',q:`${e?e+' ':''}${n} เล่นโดยวิธีใด?`,a:m,d:METH.filter(x=>x!==m),why:`${n} เป็นเครื่อง${m}`})),
+  ...INST.map(([n,e,m])=>({t:'เครื่องดนตรี',q:`เครื่องดนตรีชนิดใดเล่นโดยการ${m}?`,a:n,d:take(INST.filter(x=>x[2]!==m).map(x=>x[0]),2),why:`${n} เป็นเครื่อง${m}`}))
+];
+Object.assign(MODES, {
+  mu_notes:{th:true,mu:true,name:'เปียโนน้อย',sub:'โด เร มี ฟา ซอล ลา ที',ico:'🎹',c:'var(--m2)',build:()=>notesQs()},
+  mu_detect:{th:true,mu:true,name:'นักสืบเสียง',sub:'สูง ต่ำ ดัง เบา เร็ว ช้า',ico:'🎧',c:'var(--m3)',build:()=>detectQs()},
+  mu_inst:{th:true,mu:true,name:'เครื่องดนตรี',sub:'ตี ดีด สี เป่า',ico:'🥁',c:'var(--m1)',
+    build:()=>take(instQs(),8).map(x=>({type:'mc',tag:x.t,q:x.q,a:x.a,d:x.d,say:true,why:x.why}))},
+  mu_song:{th:true,mu:true,name:'เล่นเพลง',sub:'กดคีย์ตามโน้ต',ico:'🎵',c:'var(--m4)',build:()=>songQs()}
+});
+
+/* ตัวละครสไตล์เกมต่อสู้ (ออกแบบเองทั้งหมด ไม่ใช่ตัวละครจากเกมใด) ตกแต่งได้ */
+const HERO_DEF = {name:'',char:0,skin:1,hair:1,hairColor:0,shirt:1,emblem:0,acc:1,item:1,fx:0,bg:0};
+const H = () => Object.assign({}, HERO_DEF, save.hero);
+const SKIN = ['#f6d3b3','#e0ac7c','#b8794a','#7a4a2b'];
+const METAL = ['#b8c4d0','#8fa3b8','#f0b429','#e5483f','#3a74e0','#2fb36d'];
+const DINO = ['#4cc46a','#3a9be0','#9b6bdf','#ff8a3d','#e5483f','#f0c93a'];
+const palFor = c => c===4 ? METAL : c===5 ? DINO : SKIN;
+const HAIRC = ['#2b1b12','#6b3d1d','#d9a21b','#e5483f','#3a74e0','#2fb36d'];
+const SHIRT = ['#e5483f','#3a74e0','#2fb36d','#f5a623','#7a5cf0','#12303d'];
+const CHARS = ['นักดนตรี','นินจา','นักบินอวกาศ','อัศวิน','หุ่นยนต์','ไดโนน้อย'];
+const CHAR_NEED = [0,0,2,5,8,12];
+const HC_LABEL = ['สีผม / สีหมวก','สีผ้าคลุม','สีผม','สีขนบนหมวก','สีลูกบอลเสาอากาศ','สีหนามหลัง'];
+const ACC = ['ไม่ใส่','หูฟัง','แว่นกันแดด','ผ้าคาดหัว','หน้ากากฮีโร่','แว่นนักบิน','มงกุฎ'], ACC_NEED = [0,0,3,0,6,9,15];
+const ITEMS = ['ไม่ถือ','กีตาร์','กลอง','ทรัมเป็ต','ไมค์','ถ้วยรางวัล','โล่','แท่งไฟ'], ITEM_NEED = [0,0,0,9,12,5,7,3];
+const EMB = ['โน้ตดนตรี','สายฟ้า','ดาว','เพชร','หัวใจ','ไม่มี'], EMB_NEED = [0,0,0,4,8,0];
+const FXN = ['ไม่มี','ประกายดาว','โน้ตลอย','สายฟ้า','เพชรลอย'], FX_NEED = [0,0,3,6,10];
+const BGN = ['ท้องฟ้า','เวที','อวกาศ','ป่า','สนามประลอง','ใต้ทะเล'], BG_NEED = [0,0,12,0,4,10];
+const RANK = t => t>=35?'ตำนาน':t>=25?'เพชร':t>=15?'ทอง':t>=6?'เงิน':'บรอนซ์';
+function heroOpts(h){
+  const c=h.char|0, o=[
+    {k:'char',label:'เลือกตัวละคร',type:'tx',vals:CHARS,need:CHAR_NEED},
+    {k:'skin',label:c>=4?'สีตัว':'สีผิว',type:'sw',vals:palFor(c)}];
+  if(c===0) o.push({k:'hair',label:'ทรงผม',type:'tx',vals:['ผมสั้น','ผมตั้ง','ผมหยิก','หมวกแก๊ป']});
+  o.push({k:'hairColor',label:HC_LABEL[c]||HC_LABEL[0],type:'sw',vals:HAIRC},
+    {k:'shirt',label:'สีเสื้อ',type:'sw',vals:SHIRT},
+    {k:'emblem',label:'ลายบนเสื้อ',type:'tx',vals:EMB,need:EMB_NEED},
+    {k:'acc',label:'ของตกแต่งบนหัว',type:'tx',vals:ACC,need:ACC_NEED},
+    {k:'item',label:'ของที่ถือ',type:'tx',vals:ITEMS,need:ITEM_NEED},
+    {k:'fx',label:'พลังรอบตัว',type:'tx',vals:FXN,need:FX_NEED},
+    {k:'bg',label:'ฉากหลัง',type:'tx',vals:BGN,need:BG_NEED});
+  return o;
+}
+const OL = ' stroke="#1b1030" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const pth = (d,f) => `<path d="${d}" fill="${f}"${OL}/>`;
+const cir = (x,y,r,f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${OL}/>`;
+const elp = (x,y,rx,ry,f) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"${OL}/>`;
+const rct = (x,y,w,h,r,f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${OL}/>`;
+const pol = (p,f) => `<polygon points="${p}" fill="${f}"${OL}/>`;
+const pl = (p,f) => `<polygon points="${p}" fill="${f}" stroke="#1b1030" stroke-width="3" stroke-linejoin="round"/>`;
+const hairSvg = (st,c) => [
+  pth('M57 90 C50 40 150 40 143 90 C136 70 122 63 100 63 C78 63 64 70 57 90 Z',c),
+  pth('M57 90 L50 54 L73 66 L76 34 L93 58 L102 28 L112 58 L128 34 L130 66 L150 54 L143 90 C136 70 122 63 100 63 C78 63 64 70 57 90 Z',c),
+  [[66,70],[84,54],[106,48],[128,55],[142,74],[58,92],[142,92]].map(p=>cir(p[0],p[1],16,c)).join(''),
+  pth('M55 86 Q56 38 100 38 Q144 38 145 86 Z',c)+pth('M96 82 Q148 74 174 90 Q150 98 96 90 Z',c)+`<path d="M96 82 Q148 74 174 90 Q150 98 96 90 Z" fill="#000" opacity=".25"/>`
+][st] || '';
+const emblemSvg = e => [
+  `<circle cx="94" cy="192" r="6" fill="#fff" stroke="#1b1030" stroke-width="2.5"/><path d="M100 192 L100 170 Q110 172 112 180" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  pl('106,168 90,194 101,194 95,214 114,186 103,186','#ffd23f'),
+  pl('100,172 106,185 120,186 109,195 113,209 100,201 87,209 91,195 80,186 94,185','#ffd23f'),
+  pl('100,174 118,190 100,212 82,190','#5be7ff')+`<path d="M82 190 L118 190 M100 174 L92 190 L100 212 M100 174 L108 190 L100 212" stroke="#1b1030" stroke-width="1.8" fill="none"/>`,
+  `<path d="M100 210 C78 194 82 174 94 176 C98 177 100 180 100 183 C100 180 102 177 106 176 C118 174 122 194 100 210 Z" fill="#ff5d7a" stroke="#1b1030" stroke-width="3" stroke-linejoin="round"/>`,
+  ''
+][e] || '';
+const spark = (x,y,s) => `<path d="M${x} ${y-s} Q${x} ${y} ${x+s} ${y} Q${x} ${y} ${x} ${y+s} Q${x} ${y} ${x-s} ${y} Q${x} ${y} ${x} ${y-s} Z" fill="#fff7b0"/>`;
+const fxNote = (x,y) => `<circle cx="${x}" cy="${y}" r="5" fill="#ff5dd1"/><path d="M${x+5} ${y} L${x+5} ${y-16} Q${x+13} ${y-13} ${x+12} ${y-6}" stroke="#ff5dd1" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const fxBolt = (x,y,sc) => `<g transform="translate(${x} ${y}) scale(${sc})"><polygon points="6,0 -8,22 0,22 -4,40 12,16 3,16" fill="#ffd23f" stroke="#1b1030" stroke-width="2"/></g>`;
+const fxGem = (x,y,c) => `<polygon points="${x},${y-10} ${x+8},${y} ${x},${y+10} ${x-8},${y}" fill="${c}" stroke="#1b1030" stroke-width="2"/>`;
+const arm = (x1,y1,x2,y2,col) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#1b1030" stroke-width="24" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${col}" stroke-width="16" stroke-linecap="round"/>`;
+function heroSVG(h,mood,nobg){
+  if(nobg) h=Object.assign({},h,{bg:-1,fx:0});
+  const c=h.char|0, pal=palFor(c), sk=pal[h.skin]||pal[0], hc=HAIRC[h.hairColor]||HAIRC[0], sh=SHIRT[h.shirt]||SHIRT[0], ink='#2b1b12';
+  const uid='hg'+Math.random().toString(36).slice(2,8);
+  const BG=[['#9fd8ff','#e6f6ff'],['#2c1f5c','#6b4fc0'],['#070b24','#22358a'],['#9bdc92','#dff5c8'],['#f2a93b','#ffe3a8'],['#1f9bd1','#a6e8ff']][h.bg]||['#9fd8ff','#e6f6ff'];
+  let s=`<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ตัวละครการ์ตูน"><defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BG[0]}"/><stop offset="1" stop-color="${BG[1]}"/></linearGradient></defs>${nobg?'':`<rect width="200" height="220" rx="28" fill="url(#${uid})" stroke="#1b1030" stroke-width="4"/>`}`;
+  if(h.bg===1) s+='<path d="M100 0 L36 120 L164 120 Z" fill="#fff" opacity=".14"/>';
+  if(h.bg===2) s+=[[30,30],[160,24],[176,90],[22,110],[120,16],[60,64],[140,60]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="#fff"/>`).join('');
+  if(h.bg===3) s+='<circle cx="18" cy="196" r="36" fill="#4fae5a"/><circle cx="184" cy="186" r="42" fill="#3f9a4c"/>';
+  if(h.bg===4) s+='<rect x="8" y="176" width="34" height="34" fill="#a8672d" stroke="#1b1030" stroke-width="3"/><rect x="158" y="170" width="34" height="40" fill="#a8672d" stroke="#1b1030" stroke-width="3"/><path d="M8 193 L42 193 M25 176 L25 210 M158 190 L192 190 M175 170 L175 210" stroke="#7a4a1d" stroke-width="3"/>';
+  if(h.bg===5) s+=[[30,40,6],[170,60,8],[24,120,5],[176,130,6],[150,24,4]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="#fff" opacity=".5"/>`).join('');
+  if(h.fx===1) s+=[[28,60,10],[172,50,12],[22,150,9],[178,140,11],[150,20,8]].map(p=>spark(p[0],p[1],p[2])).join('');
+  if(h.fx===2) s+=[[24,60],[168,70],[28,140],[170,150]].map(p=>fxNote(p[0],p[1])).join('');
+  if(h.fx===3) s+=fxBolt(22,40,.9)+fxBolt(172,50,.9)+fxBolt(20,130,.7)+fxBolt(176,130,.7);
+  if(h.fx===4) s+=fxGem(28,56,'#5be7ff')+fxGem(172,48,'#ff5dd1')+fxGem(24,140,'#ffd23f')+fxGem(176,138,'#5be7ff')+fxGem(150,22,'#ff5dd1');
+  const eyes = mood==='happy' ? `<path d="M79 95 Q85 87 91 95 M109 95 Q115 87 121 95" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+    : `<ellipse cx="85" cy="94" rx="4.5" ry="6" fill="${ink}"/><ellipse cx="115" cy="94" rx="4.5" ry="6" fill="${ink}"/>` + (mood==='oops'?`<path d="M77 86 L92 80 M123 86 L108 80" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`:'');
+  const mouth = mood==='happy' ? `<path d="M84 108 Q100 134 116 108 Z" fill="#8c2230"/><path d="M92 120 Q100 128 108 120 Q100 115 92 120 Z" fill="#ff8b94"/>`
+    : mood==='oops' ? `<path d="M89 119 Q100 108 111 119" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+    : `<path d="M88 112 Q100 122 112 112" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  const cheeks = `<circle cx="75" cy="107" r="6" fill="#ff8b94" opacity=".35"/><circle cx="125" cy="107" r="6" fill="#ff8b94" opacity=".35"/>`;
+  /* ตัวและแขน */
+  if(c===5){
+    s+=pth('M146 196 Q188 196 192 150 Q168 168 146 172 Z',sk)+elp(100,190,52,46,sk)+elp(100,198,31,32,'#fff7d6')+pth('M64 134 Q100 152 136 134 L136 148 Q100 166 64 148 Z',sh);
+    s+=elp(54,172,10,16,sk)+elp(146,172,10,16,sk);
+  } else if(c===4){
+    s+=arm(58,160,48,205,sk)+arm(142,160,152,205,sk)+rct(88,122,24,24,4,'#7d8793')+rct(58,138,84,90,16,sh)+rct(76,158,48,48,8,'#0f1530');
+    s+=[[66,148],[134,148]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#fff"/>`).join('')+cir(48,208,10,sk)+cir(152,208,10,sk);
+  } else {
+    s+=arm(58,160,48,205,sh)+arm(142,160,152,205,sh)+rct(90,118,20,28,0,sk)+pth('M48 222 Q48 138 100 136 Q152 138 152 222 Z',sh);
+    if(c===3) s+=cir(52,148,15,'#aab3bd')+cir(148,148,15,'#aab3bd');
+    s+=cir(48,206,9,sk)+cir(152,206,9,sk);
+  }
+  if(c!==5) s+=emblemSvg(h.emblem);
+  /* ของที่ถือ */
+  if(h.item===1) s+=`<path d="M140 168 L176 116" stroke="#1b1030" stroke-width="13" stroke-linecap="round"/><path d="M140 168 L176 116" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/>`+elp(104,190,34,26,'#e8943a')+elp(130,176,20,18,'#e8943a')+`<circle cx="112" cy="188" r="8" fill="#3a2410"/>`+cir(158,142,9,sk)+cir(108,190,9,sk);
+  if(h.item===2) s+=rct(66,190,68,32,0,'#e5483f')+elp(100,190,34,9,'#f3f3f3')+`<path d="M78 198 L88 220 M100 200 L100 222 M122 198 L112 220" stroke="#fff" stroke-width="3"/><path d="M58 168 L86 186 M142 168 L114 186" stroke="#e8c27a" stroke-width="5" stroke-linecap="round"/>`+cir(56,166,9,sk)+cir(144,166,9,sk);
+  if(h.item===3) s+=`<path d="M70 176 L150 170" stroke="#1b1030" stroke-width="15" stroke-linecap="round"/><path d="M70 176 L150 170" stroke="#f0b429" stroke-width="8" stroke-linecap="round"/>`+pol('150,156 184,138 184,204 150,186','#f0b429')+`<rect x="94" y="158" width="6" height="12" fill="#c98a10"/><rect x="108" y="158" width="6" height="12" fill="#c98a10"/><rect x="122" y="158" width="6" height="12" fill="#c98a10"/>`+cir(90,180,9,sk)+cir(124,178,9,sk);
+  if(h.item===4) s+=`<path d="M150 150 L150 206" stroke="#1b1030" stroke-width="10" stroke-linecap="round"/><path d="M150 150 L150 206" stroke="#555" stroke-width="5" stroke-linecap="round"/>`+cir(150,144,12,'#8a8f98')+cir(150,178,9,sk);
+  if(h.item===5) s+=pth('M84 146 L116 146 L112 176 Q100 188 88 176 Z','#f0b429')+`<path d="M84 152 Q70 152 74 166 Q78 174 88 172 M116 152 Q130 152 126 166 Q122 174 112 172" stroke="#1b1030" stroke-width="4" fill="none" stroke-linecap="round"/>`+rct(96,184,8,10,2,'#f0b429')+rct(86,194,28,9,3,'#f0b429')+cir(86,178,9,sk)+cir(114,178,9,sk);
+  if(h.item===6) s+=pth('M68 150 L132 150 L132 184 Q132 208 100 218 Q68 208 68 184 Z','#3a74e0')+pl('100,164 105,176 118,177 108,185 112,198 100,191 88,198 92,185 82,177 95,176','#ffd23f')+cir(64,184,9,sk)+cir(136,184,9,sk);
+  if(h.item===7) s+=`<g stroke-linecap="round"><path d="M50 172 L32 118" stroke="#1b1030" stroke-width="13"/><path d="M50 172 L32 118" stroke="#5be7ff" stroke-width="7"/><path d="M150 172 L168 118" stroke="#1b1030" stroke-width="13"/><path d="M150 172 L168 118" stroke="#ff5dd1" stroke-width="7"/></g>`+cir(50,174,9,sk)+cir(150,174,9,sk);
+  /* หัว */
+  if(c===5){
+    s+=pol('76,52 86,28 98,50',hc)+pol('92,46 102,20 114,46',hc)+pol('108,50 118,28 130,52',hc);
+    s+=cir(100,92,43,sk)+elp(100,112,28,19,'#fff7d6')+`<circle cx="92" cy="106" r="2.5" fill="${ink}"/><circle cx="108" cy="106" r="2.5" fill="${ink}"/>`;
+    s+=cir(80,80,11,'#fff')+cir(120,80,11,'#fff');
+    s+= mood==='happy' ? `<path d="M72 82 Q80 72 88 82 M112 82 Q120 72 128 82" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>` : `<circle cx="82" cy="82" r="5" fill="${ink}"/><circle cx="118" cy="82" r="5" fill="${ink}"/>`;
+    s+= mood==='happy' ? `<path d="M80 118 Q100 140 120 118 Z" fill="#8c2230"/><path d="M86 119 L90 126 L94 120 M106 120 L110 126 L114 119" fill="#fff"/>`
+      : mood==='oops' ? `<path d="M84 126 Q100 114 116 126" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+      : `<path d="M84 120 Q100 132 116 120" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  } else if(c===4){
+    const glow = mood==='oops' ? '#ff6b6b' : '#5be7ff';
+    s+=rct(46,82,12,26,4,'#7d8793')+rct(142,82,12,26,4,'#7d8793')+`<path d="M100 50 L100 30" stroke="#1b1030" stroke-width="5" stroke-linecap="round"/>`+cir(100,26,7,hc)+rct(56,50,88,84,22,sk);
+    s+=rct(68,72,26,26,7,'#0f1530')+rct(106,72,26,26,7,'#0f1530');
+    s+= mood==='happy' ? `<path d="M72 91 Q81 77 90 91 M110 91 Q119 77 128 91" stroke="${glow}" stroke-width="5" fill="none" stroke-linecap="round"/>` : `<circle cx="81" cy="85" r="6" fill="${glow}"/><circle cx="119" cy="85" r="6" fill="${glow}"/>`;
+    s+=rct(78,106,44,20,6,'#0f1530');
+    s+= mood==='happy' ? `<path d="M84 112 Q100 128 116 112" stroke="${glow}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+      : mood==='oops' ? `<path d="M86 120 L114 120" stroke="${glow}" stroke-width="4" stroke-linecap="round"/>`
+      : `<path d="M88 110 L88 122 M100 110 L100 122 M112 110 L112 122" stroke="${glow}" stroke-width="3"/>`;
+  } else {
+    s+=cir(58,96,9,sk)+cir(142,96,9,sk)+cir(100,92,43,sk);
+    if(c===0||c===2) s+=hairSvg(c===0?h.hair:0,hc);
+    if(c===3){
+      s+=pth('M52 100 C46 30 154 30 148 100 L148 124 Q100 138 52 124 Z','#aab3bd')+`<path d="M100 36 L100 84" stroke="#7d8793" stroke-width="4"/>`+rct(62,84,76,18,7,'#2a2f3a')+`<circle cx="84" cy="93" r="3.5" fill="#fff"/><circle cx="116" cy="93" r="3.5" fill="#fff"/>`+pth('M100 38 Q92 4 132 12 Q116 26 112 40 Z',hc);
+    } else {
+      s+=eyes;
+      if(c!==1) s+=mouth+cheeks;
+      if(c===1) s+=pth('M54 90 C50 34 150 34 146 90 Q100 78 54 90 Z',hc)+pth('M53 104 Q100 98 147 104 L145 122 Q100 148 55 122 Z',hc)+pth('M140 66 L174 54 L166 74 L178 84 L144 80 Z','#e5483f');
+      if(c===2) s+=`<circle cx="100" cy="92" r="52" fill="#cfefff" fill-opacity=".28" stroke="#1b1030" stroke-width="4"/><path d="M62 72 Q70 54 90 48" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`+pth('M58 134 Q100 156 142 134 L142 146 Q100 168 58 146 Z','#e8eef5');
+    }
+  }
+  /* ของตกแต่งบนหัว */
+  if(h.acc===1) s+=`<path d="M56 92 Q56 34 100 34 Q144 34 144 92" stroke="#1b1030" stroke-width="11" fill="none"/><path d="M56 92 Q56 34 100 34 Q144 34 144 92" stroke="#2f3440" stroke-width="6" fill="none"/>`+rct(45,84,16,30,7,'#e5483f')+rct(139,84,16,30,7,'#e5483f');
+  if(h.acc===2) s+=rct(70,84,26,17,6,'#111')+rct(104,84,26,17,6,'#111')+`<path d="M96 90 L104 90" stroke="#111" stroke-width="3"/><path d="M75 88 L82 88" stroke="#fff" stroke-width="2" opacity=".6"/>`;
+  if(h.acc===3) s+=pth('M57 78 Q100 62 143 78 L143 88 Q100 72 57 88 Z','#e5483f');
+  if(h.acc===4) s+=rct(60,82,80,20,10,'#1f2a44')+`<ellipse cx="85" cy="92" rx="8" ry="6" fill="#fff"/><ellipse cx="115" cy="92" rx="8" ry="6" fill="#fff"/><circle cx="85" cy="92" r="3.2" fill="${ink}"/><circle cx="115" cy="92" r="3.2" fill="${ink}"/>`;
+  if(h.acc===5) s+=rct(58,62,84,12,5,'#5a4632')+cir(82,64,13,'#7fd6ff')+cir(118,64,13,'#7fd6ff');
+  if(h.acc===6) s+=pol('62,50 70,20 86,38 100,12 114,38 130,20 138,50','#ffd23f')+`<circle cx="100" cy="30" r="4" fill="#e5483f"/><circle cx="76" cy="40" r="3" fill="#5be7ff"/><circle cx="124" cy="40" r="3" fill="#5be7ff"/>`;
+  return s+'</svg>';
+}
+function viewHero(){
+  const h=H(), tot=totalStars();
+  const groups=heroOpts(h).map(o=>`<div class="pane" style="gap:8px"><h2 style="font-size:20px">${o.label}</h2><div class="row">${o.vals.map((v,i)=>{
+    const need=(o.need||[])[i]||0, lock=tot<need, sel=h[o.k]===i, sw=o.type==='sw';
+    return `<button class="${sw?'sw':'optchip'} ${sel?'sel':''}" ${sw?`style="background:${v}"`:''} data-act="hero-set" data-k="${o.k}" data-i="${i}" ${lock?'disabled':''} aria-label="${esc(sw?o.label+' '+(i+1):v)}" aria-pressed="${sel}">${lock?'🔒 ★'+need:(sw?'':esc(v))}</button>`;}).join('')}</div></div>`).join('');
+  return `<div class="bar"><button class="back" data-act="home">← กลับ</button></div>
+  <div class="pane" style="align-items:center"><div class="herobig">${heroSVG(h,'happy')}</div>
+    <span class="chip">🏆 ระดับ ${RANK(tot)} · ★ ${tot}</span>
+    <label for="hn">ชื่อตัวละคร</label><input id="hn" maxlength="16" value="${esc(h.name)}" placeholder="ใส่ชื่อ" autocomplete="off">
+    <button class="ghost" data-act="hero-rand">🎲 สุ่มตัวละคร</button><button class="ghost" data-act="city">🏙️ ไปสร้างเมือง</button>
+    <p>เล่นเกมให้ได้ดาวเพื่อปลดล็อกตัวละครและของตกแต่งใหม่</p></div>${groups}`;
+}
+function viewKeys(q){
+  const song=q.type==='song', show=song||!q.blind||G.tries>0||G.done;
+  const next=song&&!G.done?q.notes[G.step]:-1;
+  const keys=FREQ.map((f,i)=>`<button class="key ${G.picked[i]||''} ${G.hint&&i===next?'hint':''}" data-act="key" data-n="${i}" ${G.done?'disabled':''} aria-label="${SOL[i]} ${LET[i]}"><span>${show?SOL[i]:'?'}</span><small>${show?LET[i]:''}</small></button>`).join('');
+  const seq=song?`<div class="seq">${q.notes.map((n,i)=>`<span class="n ${i<G.step?'done':i===G.step&&!G.done?'cur':''}">${SOL[n]}</span>`).join('')}</div>`:'';
+  return `<div class="qtop"><span class="tag">${esc(q.tag)}</span><span class="row"><button class="say" data-act="listen">🔊 ${song?'ฟังเพลง':'ฟังเสียง'}</button>${song?`<button class="ghost" data-act="hint" aria-pressed="${G.hint}">${G.hint?'ปิดตัวช่วย':'เปิดตัวช่วย'}</button>`:''}</span></div>
+  <h2 class="q">${esc(song?'เล่นเพลง "'+q.name+'"':q.q)}</h2>${seq}<div class="piano">${keys}</div>`;
+}
+
+/* ===================== STATE & SCREENS ===================== */
+const S = {screen:'home', note:'', confirmReset:false, subject:['th','mu'].includes(save.subject)?save.subject:'en'};
+let G = null;
+
+function stars(n){ return '★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>'; }
+function totalStars(){ return Object.values(save.stars).reduce((a,b)=>a+b,0); }
+function daysToExam(){ const n=new Date(), t=new Date(2026,11,17), z=new Date(n.getFullYear(),n.getMonth(),n.getDate()); return Math.round((t-z)/864e5); }
+
+function viewHome(){
+  const d = daysToExam();
+  const cd = d>1 ? `<b>${d}</b><span>days until the English midterm<br>Thursday, 17 December 2026</span>`
+    : d===1 ? `<b>1</b><span>day to go. The English midterm is tomorrow!</span>`
+    : d===0 ? `<b>Today</b><span>is the English midterm. Good luck!</span>`
+    : `<span>The midterm is finished. Keep practising for the next unit!</span>`;
+  const sj = S.subject, hh = H();
+  const tab = (s,l) => `<button class="tab ${sj===s?'on':''}" role="tab" aria-selected="${sj===s}" data-act="subject" data-s="${s}">${l}</button>`;
+  const top = sj==='th' ? '<div class="countdown"><span>เนื้อหาสอบกลางภาค 2/2569 · ป.2 (AEP) · วิชา ท12101 ภาษาไทย 2<br>หน่วยที่ 6 มีน้ำใจ · 7 นักคิดสมองใส · 8 โลกร้อน</span></div>'
+    : sj==='mu' ? `<div class="herobanner">${heroSVG(hh,'happy')}<div><b>สวัสดี ${esc(hh.name||'นักดนตรีตัวน้อย')}!</b><span>🏆 ระดับ ${RANK(totalStars())} · เล่นเกมเพื่อสะสมดาว แล้วปลดล็อกตัวละครและของตกแต่งใหม่</span><div class="row"><button class="add" data-act="hero">ตกแต่งตัวละคร</button><button class="ghost" data-act="city">🏙️ สร้างเมือง</button></div></div></div>`
+    : `<div class="countdown">${cd}</div>`;
+  return `${S.note?`<div class="note" role="status">${esc(S.note)}</div>`:''}
+  <div class="tabs" role="tablist">${tab('en','English')}${tab('th','ภาษาไทย')}${tab('mu','ดนตรี')}</div>
+  ${top}
+  <div class="grid">${Object.entries(MODES).filter(([k,m])=>subj(m)===sj).map(([k,m])=>`
+    <button class="mode" style="--c:${m.c}" data-act="start" data-mode="${k}">
+      <span class="ico" aria-hidden="true">${m.ico}</span><h2>${m.name}</h2><p>${m.sub}</p>
+      <span class="best" aria-label="${save.stars[k]||0} of 3 stars">${stars(save.stars[k]||0)}</span>
+    </button>`).join('')}</div>${sj==='mu'?`<button class="mode" style="--c:var(--m3)" data-act="city"><span class="ico" aria-hidden="true">🏙️</span><h2>เมืองของฉัน</h2><p>วางตัวละคร สร้างเมืองเอง</p></button>`:''}`;
+}
+
+function viewPlay(){
+  const q = G.qs[G.i], m = MODES[G.mode], pct = Math.round(G.i/G.qs.length*100);
+  let body = '';
+  if(q.type==='spell'){
+    const built = G.built.map(k=>G.tiles[k].c);
+    const cls = G.lock ? ' shake' : '';
+    body = `<div class="qtop"><span class="tag">${q.tag}</span><span class="row"><button class="say" data-act="speak">🔊 Listen</button><button class="ghost" data-act="peek">${G.peek?esc(q.w):'Peek'}</button></span></div>
+      ${q.e?`<div style="font-size:54px;line-height:1" aria-hidden="true">${q.e}</div>`:''}
+      ${q.h?`<p class="q" style="font-size:22px">${blankify(q.h)}</p>`:''}
+      <div class="slots${cls}" aria-label="Your word">${[...q.w].map((c,i)=>`<span class="slot ${built[i]?'on':''} ${G.done&&G.tries>=3?'wrong':''} ${G.done&&G.tries<3?'right':''}">${built[i]?esc(built[i]):''}</span>`).join('')}</div>
+      <div class="tiles">${G.tiles.map((t,k)=>`<button class="tile" data-act="tile" data-k="${k}" ${G.built.includes(k)||G.done||G.lock?'disabled':''}>${esc(t.c)}</button>`).join('')}</div>
+      <div class="row"><button class="ghost" data-act="undo" ${G.done||G.lock?'disabled':''}>⌫ Back</button></div>`;
+  } else if(q.type==='keys'||q.type==='song'){
+    body = viewKeys(q);
+  } else {
+    const passage = q.passage ? `<div class="passage"><h3>${esc(q.passage.title)}</h3>${esc(q.passage.text)}</div>` : '';
+    body = `<div class="qtop"><span class="tag">${esc(q.tag)}</span>${q.say||q.passage?`<span class="row">${q.passage?`<button class="say" data-act="readpassage">${m.th?'🔊 อ่านเรื่อง':'🔊 Read story'}</button>`:''}<button class="say" data-act="speak">${m.th?'🔊 ฟังโจทย์':'🔊 Listen'}</button></span>`:''}</div>
+      ${passage}
+      ${q.play?'<div class="row"><button class="say" data-act="mplay">🎧 ฟังเสียง</button></div>':''}
+      <h2 class="q" ${q.big?'style="font-size:clamp(26px,6vw,36px)"':''}>${blankify(q.q)}</h2>
+      <div class="opts">${G.opts.map(o=>`<button class="opt ${G.picked[o]||''}" data-act="pick" data-v="${esc(o)}" ${G.picked[o]==='bad'||G.done?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
+  }
+  let fb = G.fb ? `<div class="fb ${G.fb.k}" role="status" aria-live="polite">${esc(G.fb.t)}</div>` : '<div class="fb"></div>';
+  let hrow = '';
+  if(m.mu){
+    hrow = `<div class="hrow">${heroSVG(H(), G.fb?(G.fb.k==='good'?'happy':'oops'):'idle')}<div class="bubble" role="status" aria-live="polite">${esc(G.fb?G.fb.t:'ลุยกันเลย!')}</div></div>`;
+    fb = '';
+  }
+  return `<div class="bar"><button class="back" data-act="home">← Back</button><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span class="chip">${G.i+1}/${G.qs.length}</span></div>
+  <div class="qcard" style="--c:${m.c}">${hrow}${body}${fb}${G.done?`<button class="next" data-act="next">${G.i+1<G.qs.length?(m.th?'ต่อไป →':'Next →'):(m.th?'จบเกม':'Finish')}</button>`:''}</div>`;
+}
+
+function viewResult(){
+  const pct = G.points/G.qs.length, n = pct>=.9?3:pct>=.6?2:1;
+  const th = isTh();
+  const msg = th ? (n===3?'สุดยอด! เก่งมากเลย!':n===2?'เก่งมาก! ลองอีกครั้งเพื่อรับ 3 ดาวนะ':'พยายามได้ดี! ฝึกอีกนิดนะ')
+    : (n===3?'Roar-some! A perfect safari!':n===2?'Great work! Try again for 3 stars.':'Good try! Practice makes you stronger.');
+  return `<div class="qcard result" style="--c:${MODES[G.mode].c}">
+    ${MODES[G.mode].mu?`<div class="big-hero">${heroSVG(H(),'happy')}</div>`:''}
+    <div class="big" aria-label="${n} stars">${stars(n)}</div>
+    <h2>${msg}</h2><p>${th?`ตอบถูกตั้งแต่ครั้งแรก ${G.points} จาก ${G.qs.length} ข้อ`:`You got ${G.points} of ${G.qs.length} right on the first try.`}</p>
+    <div class="row" style="justify-content:center"><button class="next" style="align-self:auto" data-act="start" data-mode="${G.mode}">${th?'เล่นอีกครั้ง':'Play again'}</button><button class="ghost" data-act="home">${th?'หน้าแรก':'Home'}</button></div></div>`;
+}
+
+function viewParent(){
+  const c = save.custom;
+  const list = (kind,txt) => c[kind].length ? `<div class="list">${c[kind].map((x,i)=>`<div class="item"><span>${esc(txt(x))}</span><button data-act="del" data-kind="${kind}" data-i="${i}" aria-label="Delete">Delete</button></div>`).join('')}</div>` : '';
+  return `<div class="bar"><button class="back" data-act="home">← Back</button></div>
+  <div class="pane"><h2>Add your own words</h2><p>Items you add mix into the English games on this device. Built-in content comes from the Midterm sheet (17 December 2026).</p></div>
+  <div class="pane"><h2>Spelling word</h2>
+    <form data-form="spelling"><label for="sw">Word</label><input id="sw" required maxlength="20" autocomplete="off">
+    <label for="sh">Hint sentence (use ___ for the missing word)</label><input id="sh" maxlength="90" autocomplete="off" placeholder="I see a ___ in the garden.">
+    <button class="add">Add word</button></form>${list('spelling',x=>x.w+(x.h?' · '+x.h:''))}</div>
+  <div class="pane"><h2>Sight word sentence</h2>
+    <form data-form="hfw"><label for="hs">Sentence (use ___ for the missing word)</label><input id="hs" required maxlength="90" autocomplete="off" placeholder="We went ___ the house.">
+    <label for="ha">Missing word</label><input id="ha" required maxlength="20" autocomplete="off">
+    <button class="add">Add sentence</button></form>${list('hfw',x=>x.a+' · '+x.s)}</div>
+  <div class="pane"><h2>Grammar question</h2>
+    <form data-form="grammar"><label for="gq">Question</label><input id="gq" required maxlength="120" autocomplete="off">
+    <label for="ga">Correct answer</label><input id="ga" required maxlength="40" autocomplete="off">
+    <label for="gd1">Wrong answer 1</label><input id="gd1" required maxlength="40" autocomplete="off">
+    <label for="gd2">Wrong answer 2 (optional)</label><input id="gd2" maxlength="40" autocomplete="off">
+    <button class="add">Add question</button></form>${list('grammar',x=>x.q+' → '+x.a)}</div>
+  <div class="pane"><h2>Progress</h2>
+    ${S.confirmReset?`<p>Clear all stars on this device?</p><div class="row"><button class="add" style="background:var(--bad);color:#fff" data-act="reset-yes">Yes, clear stars</button><button class="ghost" data-act="reset-no">Keep them</button></div>`
+    :`<button class="ghost" style="justify-self:start" data-act="reset">Clear stars</button>`}</div>`;
+}
+
+function render(){
+  $('#total').textContent = '★ ' + totalStars();
+  $('#mute').textContent = save.mute ? 'Sound off' : 'Sound on';
+  app.innerHTML = {home:viewHome,play:viewPlay,result:viewResult,parent:viewParent,hero:viewHero,city:viewCity}[S.screen]();
+}
+
+/* ===================== CITY BUILDER ===================== */
+const CW=8, CH=8;
+const TILES=[
+ {id:'road',n:'ถนน',e:'',need:0},{id:'grass',n:'หญ้า',e:'',need:0},{id:'water',n:'บ่อน้ำ',e:'',need:0},
+ {id:'house',n:'บ้าน',e:'🏠',need:0},{id:'school',n:'โรงเรียน',e:'🏫',need:0},{id:'shop',n:'ร้านค้า',e:'🏪',need:0},
+ {id:'tree',n:'ต้นไม้',e:'🌳',need:0},{id:'flower',n:'ดอกไม้',e:'🌷',need:0},{id:'fountain',n:'น้ำพุ',e:'⛲',need:0},
+ {id:'zoo',n:'สวนสัตว์',e:'🐘',need:0},{id:'clinic',n:'โรงพยาบาล',e:'🏥',need:3},{id:'hall',n:'โรงละคร',e:'🎭',need:5},
+ {id:'stadium',n:'สนามกีฬา',e:'🏟️',need:6},{id:'castle',n:'ปราสาท',e:'🏰',need:10},{id:'rocket',n:'จรวด',e:'🚀',need:14}];
+const TMAP = Object.fromEntries(TILES.map(t=>[t.id,t]));
+const SAMPLE=['tgghrhgt','tgggrggf','rrrrrrrr','gsgmrzgg','ggggrggt','wwgprghg','wwggrggt','wgfgrfft'];
+const SMAP={t:'tree',g:'grass',h:'house',r:'road',f:'flower',s:'school',m:'shop',z:'zoo',w:'water',p:'fountain'};
+function cityGet(){ const c=save.city; if(!c||!Array.isArray(c.t)||!Array.isArray(c.w)||c.t.length!==CW*CH||c.w.length!==CW*CH) save.city={t:Array(CW*CH).fill('grass'),w:Array(CW*CH).fill(null)}; return save.city; }
+const citySnap = n => { const h=Object.assign({},H(),{char:n,fx:0,bg:0}); delete h.name; return h; };
+const cityNear = i => { const r=Math.floor(i/CW), q=i%CW, o=[i]; if(r>0)o.push(i-CW); if(r<CH-1)o.push(i+CW); if(q>0)o.push(i-1); if(q<CW-1)o.push(i+1); return o; };
+const cityCls = (c,i) => 'cc t-'+(['road','water'].includes(c.t[i])?c.t[i]:'grass');
+function cityStyle(c,i){
+  if(c.t[i]!=='road') return '';
+  const r=Math.floor(i/CW), q=i%CW, isR=j=>c.t[j]==='road';
+  const hz=(q>0&&isR(i-1))||(q<CW-1&&isR(i+1)), vt=(r>0&&isR(i-CW))||(r<CH-1&&isR(i+CW));
+  const dash=a=>`repeating-linear-gradient(${a}deg,#f5f0c8 0 6px,transparent 6px 12px)`, L=[];
+  if(hz) L.push(dash(90)+' center/100% 3px no-repeat');
+  if(vt||!hz) L.push(dash(0)+' center/3px 100% no-repeat');
+  return 'background:'+L.join(',')+',var(--road)';
+}
+const cityInner = (c,i) => { const t=TMAP[c.t[i]]||TMAP.grass, w=c.w[i];
+  return (t.e?`<span class="em${w?' sm':''}" aria-hidden="true">${t.e}</span>`:'')+(w?`<span class="ch">${heroSVG(w,'happy',true)}</span>`:''); };
+const cityLabel = (c,i) => `แถว ${Math.floor(i/CW)+1} ช่อง ${i%CW+1}: ${(TMAP[c.t[i]]||TMAP.grass).n}${c.w[i]?' มี'+CHARS[c.w[i].char|0]:''}`;
+const cityBtn = (c,i) => `<button class="${cityCls(c,i)}" style="${cityStyle(c,i)}" data-act="city-put" data-i="${i}" aria-label="${esc(cityLabel(c,i))}">${cityInner(c,i)}</button>`;
+const cityMapHTML = () => { const c=cityGet(); return Array.from({length:CW*CH},(_,i)=>cityBtn(c,i)).join(''); };
+function cityPatch(i){ const b=document.querySelector(`#city [data-i="${i}"]`); if(!b) return; const c=cityGet();
+  b.className=cityCls(c,i); b.setAttribute('style',cityStyle(c,i)); b.setAttribute('aria-label',cityLabel(c,i)); b.innerHTML=cityInner(c,i); }
+function cityHint(){ const t=S.tool||{k:'tile',v:'road'};
+  return t.k==='erase'?'ยางลบ: แตะเพื่อลบตัวละคร หรือสิ่งก่อสร้าง':'กำลังวาง: '+(t.k==='char'?CHARS[+t.v]:(TMAP[t.v]||TMAP.road).n); }
+function cityPut(i){
+  const c=cityGet(), tl=S.tool||{k:'tile',v:'road'}, tot=totalStars();
+  if(tl.k==='erase'){ if(c.w[i]) c.w[i]=null; else c.t[i]='grass'; tone(300,.08); }
+  else if(tl.k==='tile'){ const t=TMAP[tl.v]; if(!t||tot<t.need) return; c.t[i]=t.id; if(t.id==='water') c.w[i]=null; tone(520,.08); }
+  else { const n=+tl.v; if(tot<(CHAR_NEED[n]||0)) return; if(c.t[i]==='water'){ tone(190,.2); return; } c.w[i]=citySnap(n); tone(700,.1); }
+  persist(); cityNear(i).forEach(cityPatch);
+}
+function cityWalk(){
+  const c=cityGet(), ok=['grass','road','flower']; let moved=false;
+  shuffle(c.w.map((w,i)=>w?i:-1).filter(i=>i>=0)).forEach(i=>{
+    const r=Math.floor(i/CW), q=i%CW, nb=[];
+    if(r>0)nb.push(i-CW); if(r<CH-1)nb.push(i+CW); if(q>0)nb.push(i-1); if(q<CW-1)nb.push(i+1);
+    const f=nb.filter(n=>ok.includes(c.t[n])&&!c.w[n]); if(!f.length) return;
+    const n=rnd(f); c.w[n]=c.w[i]; c.w[i]=null; moved=true; });
+  if(moved){ persist(); tone(440,.08); tone(520,.08,.1); $('#city').innerHTML=cityMapHTML(); }
+}
+function viewCity(){
+  const tot=totalStars(), tab=S.cityTab||'build', tl=S.tool||(S.tool={k:'tile',v:'road'}), ask=S.cityConfirm;
+  const pal=(k,v,on,lock,need,pv,label)=>`<button class="pal ${on?'sel':''}" data-act="city-tool" data-k="${k}" data-v="${v}" aria-pressed="${on}" ${lock?'disabled':''}><span class="pv">${lock?'🔒':pv}</span><small>${lock?'★ '+need:esc(label)}</small></button>`;
+  const tilePv = t => t.e?`<span class="pv t-grass" style="width:44px">${t.e}</span>`:`<span class="pv t-${t.id}" style="${t.id==='road'?cityStyle({t:['road','road']},0).replace(/^/,''):''}"></span>`;
+  let inner='';
+  if(tab==='build') inner=`<div class="pals">${TILES.map(t=>{ const lock=tot<t.need; return `<button class="pal ${tl.k==='tile'&&tl.v===t.id?'sel':''}" data-act="city-tool" data-k="tile" data-v="${t.id}" aria-pressed="${tl.k==='tile'&&tl.v===t.id}" ${lock?'disabled':''}>${lock?'<span class="pv">🔒</span><small>★ '+t.need+'</small>':tilePv(t)+'<small>'+t.n+'</small>'}</button>`; }).join('')}</div>`;
+  else if(tab==='char') inner=`<div class="pals">${CHARS.map((n,c)=>{ const lock=tot<CHAR_NEED[c], on=tl.k==='char'&&+tl.v===c;
+    return `<button class="pal ${on?'sel':''}" data-act="city-tool" data-k="char" data-v="${c}" aria-pressed="${on}" ${lock?'disabled':''}><span class="pv">${lock?'🔒':heroSVG(citySnap(c),'happy',true)}</span><small>${lock?'★ '+CHAR_NEED[c]:n}</small></button>`; }).join('')}</div>`;
+  else if(ask) inner=`<p style="margin:0">${ask==='clear'?'ล้างแผนที่ทั้งหมดใช่ไหม?':'เปลี่ยนเป็นเมืองตัวอย่าง? เมืองเดิมจะหายไป'}</p><div class="row"><button class="add" style="background:var(--bad);color:#fff" data-act="city-yes">ตกลง</button><button class="ghost" data-act="city-no">ยกเลิก</button></div>`;
+  else inner=`<div class="pals">${pal('erase','x',tl.k==='erase',false,0,'🧽','ยางลบ')}</div><div class="row"><button class="ghost" data-act="city-walk">🚶 ให้เดินเล่น</button><button class="ghost" data-act="city-ask" data-w="sample">🎲 เมืองตัวอย่าง</button><button class="ghost" data-act="city-ask" data-w="clear">🗑️ ล้างแผนที่</button></div>`;
+  const tb=(t,l)=>`<button class="tab ${tab===t?'on':''}" role="tab" aria-selected="${tab===t}" data-act="city-tab" data-t="${t}">${l}</button>`;
+  return `<div class="bar"><button class="back" data-act="home">← กลับ</button><h2 class="q" style="font-size:24px;flex:1">🏙️ เมืองของฉัน</h2></div>
+  <p style="margin:0;color:var(--muted);font-size:16px">เลือกของจากแถบด้านล่าง แล้วแตะช่องบนแผนที่เพื่อวาง ตัวละครจะใส่ชุดตามที่ตกแต่งไว้</p>
+  <div class="city" id="city">${cityMapHTML()}</div>
+  <div class="cpanel"><div class="tabs" role="tablist">${tb('build','🏗️ สร้าง')}${tb('char','🧑 ตัวละคร')}${tb('tool','🧰 เครื่องมือ')}</div>${inner}<div class="fb" id="cityHint" role="status" aria-live="polite">${cityHint()}</div></div>`;
+}
+
+/* ===================== GAME FLOW ===================== */
+function setupQ(){
+  const q = G.qs[G.i];
+  G.tries=0; G.done=false; G.fb=null; G.lock=false; G.picked={}; G.peek=false; G.built=[]; G.step=0;
+  if(q.type==='spell') G.tiles = shuffle([...q.w].map(c=>({c})));
+  else if(q.type==='mc') G.opts = shuffle([q.a,...q.d]);
+}
+function startMode(k){
+  const qs = MODES[k].build();
+  if(!qs.length){ S.note='Nothing to play here yet. Add some items in Parents.'; S.screen='home'; render(); return; }
+  S.note=''; G={mode:k,qs,i:0,points:0,streak:0,hint:true}; S.screen='play'; setupQ(); render();
+  if(qs[0].type==='spell') say(qs[0].w); else if(qs[0].play) mplay(qs[0].play);
+  window.scrollTo(0,0);
+}
+function finishQ(correctFirstTry){
+  G.done=true;
+  if(correctFirstTry){ G.points++; }
+}
+function nextQ(){
+  G.i++;
+  if(G.i>=G.qs.length){
+    const pct=G.points/G.qs.length, n=pct>=.9?3:pct>=.6?2:1;
+    save.stars[G.mode]=Math.max(save.stars[G.mode]||0,n); persist();
+    S.screen='result'; render(); sfxGood(); return;
+  }
+  setupQ(); render();
+  if(G.qs[G.i].type==='spell') say(G.qs[G.i].w); else if(G.qs[G.i].play) mplay(G.qs[G.i].play);
+  window.scrollTo(0,0);
+}
+const GOOD=['Great job!','Roar-some!','You got it!','Super!','Well done!'];
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const act = b.dataset.act, q = G && G.qs && G.qs[G.i];
+  if(act==='start') return startMode(b.dataset.mode);
+  if(act==='home'){ S.screen='home'; S.note=''; try{speechSynthesis.cancel();}catch(_){} return render(); }
+  if(act==='next') return nextQ();
+  if(act==='speak'){ return say(q.type==='spell'?q.w:q.q, isTh()?'th-TH':undefined); }
+  if(act==='readpassage'){ return say(q.passage.text, isTh()?'th-TH':undefined); }
+  if(act==='subject'){ S.subject=['th','mu'].includes(b.dataset.s)?b.dataset.s:'en'; save.subject=S.subject; persist(); return render(); }
+  if(act==='mplay'){ return mplay(q.play); }
+  if(act==='listen'){ if(q.type==='song') playMelody(q.notes); else mtone(FREQ[q.a],0,.9,.25); return; }
+  if(act==='hint'){ G.hint=!G.hint; return render(); }
+  if(act==='key'){
+    if(!G||G.done) return;
+    const n=+b.dataset.n; mtone(FREQ[n],0,.9,.25);
+    if(q.type==='keys'){
+      if(n%7===q.a%7){ G.picked[n]='good'; const first=G.tries===0; finishQ(first); sfxGood(); G.fb={k:'good',t:(first?rnd(GOOD_TH):'ถูกต้องแล้ว!')+' '+q.why}; }
+      else { G.picked[n]='bad'; G.tries++; sfxBad(); G.fb={k:'bad',t:'ยังไม่ใช่ ลองอีกครั้งนะ'}; }
+    } else if(q.type==='song'){
+      if(n===q.notes[G.step]){ G.step++;
+        if(G.step>=q.notes.length){ const first=G.tries===0; finishQ(first); sfxGood(); G.fb={k:'good',t:first?rnd(GOOD_TH)+' เล่นได้โดยไม่พลาดเลย':'เล่นเพลงจบแล้ว!'}; }
+        else G.fb=null;
+      } else { G.tries++; G.picked[n]='bad'; sfxBad(); G.fb={k:'bad',t:'ยังไม่ใช่ ลองกดคีย์ที่เรืองแสงนะ'};
+        setTimeout(()=>{ if(G&&G.qs[G.i]===q&&!G.done){ G.picked={}; render(); } },500); }
+    }
+    return render();
+  }
+  if(act==='hero'){ S.screen='hero'; render(); window.scrollTo(0,0); return; }
+  if(act==='hero-set'){
+    const cur=H(), o=heroOpts(cur).find(x=>x.k===b.dataset.k), i=+b.dataset.i;
+    if(!o || totalStars()<((o.need||[])[i]||0)) return;
+    cur[o.k]=i; if(o.k==='char' && cur.skin>=palFor(i).length) cur.skin=0;
+    save.hero=cur; persist(); return render();
+  }
+  if(act==='hero-rand'){
+    const h=H(), t=totalStars();
+    const pick=o=>rnd(o.vals.map((_,i)=>i).filter(i=>t>=((o.need||[])[i]||0)));
+    h.char=pick(heroOpts(h).find(o=>o.k==='char')); h.skin=0;
+    heroOpts(h).forEach(o=>{ h[o.k]=pick(o); });
+    save.hero=h; persist(); return render();
+  }
+  if(act==='peek'){ G.peek=true; render(); setTimeout(()=>{G.peek=false; if(S.screen==='play') render();},2000); return; }
+  if(act==='pick'){
+    if(G.done) return;
+    const v=b.dataset.v;
+    if(q.speakOpts) say(v);
+    if(v===q.a){
+      G.picked[v]='good'; const first=G.tries===0; finishQ(first); sfxGood();
+      G.fb={k:'good',t:(first?rnd(isTh()?GOOD_TH:GOOD):(isTh()?'ถูกต้องแล้ว!':'Yes, that is right!'))+(q.why?' '+q.why:'')};
+    } else {
+      G.picked[v]='bad'; G.tries++; sfxBad(); G.fb={k:'bad',t:isTh()?'ยังไม่ใช่ ลองอีกครั้งนะ':'Not quite. Try another one!'};
+    }
+    return render();
+  }
+  if(act==='tile'){
+    if(G.done||G.lock) return;
+    const k=+b.dataset.k; if(G.built.includes(k)) return;
+    G.built.push(k); tone(520,.08);
+    if(G.built.length===q.w.length){
+      const guess=G.built.map(i=>G.tiles[i].c).join('');
+      if(guess===q.w){ const first=G.tries===0; finishQ(first); sfxGood(); say(q.w);
+        G.fb={k:'good',t:first?rnd(GOOD):'You built it!'}; }
+      else { G.tries++; sfxBad();
+        if(G.tries>=3){ G.done=true; G.fb={k:'bad',t:`The word is "${q.w}". Let's try the next one.`}; }
+        else { G.lock=true; G.fb={k:'bad',t:'Not quite. Listen and try again!'};
+          setTimeout(()=>{ if(G&&G.qs[G.i]===q){ G.built=[]; G.lock=false; G.fb=null; render(); } },800); } }
+    }
+    return render();
+  }
+  if(act==='undo'){ if(!G.done&&!G.lock){ G.built.pop(); render(); } return; }
+  if(act==='city'){ S.screen='city'; S.cityConfirm=''; render(); window.scrollTo(0,0); return; }
+  if(act==='city-tab'){ S.cityTab=b.dataset.t; S.cityConfirm=''; return render(); }
+  if(act==='city-tool'){ S.tool={k:b.dataset.k,v:b.dataset.v};
+    app.querySelectorAll('[data-act="city-tool"]').forEach(x=>{ const on=x.dataset.k===S.tool.k&&x.dataset.v===S.tool.v; x.classList.toggle('sel',on); x.setAttribute('aria-pressed',on); });
+    const hn=$('#cityHint'); if(hn) hn.textContent=cityHint(); return; }
+  if(act==='city-put') return cityPut(+b.dataset.i);
+  if(act==='city-walk') return cityWalk();
+  if(act==='city-ask'){ S.cityConfirm=b.dataset.w; return render(); }
+  if(act==='city-no'){ S.cityConfirm=''; return render(); }
+  if(act==='city-yes'){ const w=S.cityConfirm; S.cityConfirm='';
+    if(w==='clear') save.city={t:Array(CW*CH).fill('grass'),w:Array(CW*CH).fill(null)};
+    else { const w2=Array(CW*CH).fill(null); w2[2*CW+3]=citySnap(0); w2[4*CW+4]=citySnap(1); save.city={t:SAMPLE.join('').split('').map(x=>SMAP[x]),w:w2}; }
+    persist(); return render(); }
+  if(act==='parent'){ S.screen='parent'; render(); return; }
+  if(act==='mute'){ save.mute=!save.mute; persist(); render(); return; }
+  if(act==='del'){ save.custom[b.dataset.kind].splice(+b.dataset.i,1); persist(); render(); return; }
+  if(act==='reset'){ S.confirmReset=true; render(); return; }
+  if(act==='reset-no'){ S.confirmReset=false; render(); return; }
+  if(act==='reset-yes'){ save.stars={}; S.confirmReset=false; persist(); render(); return; }
+});
+
+app.addEventListener('input', e => {
+  if(e.target.id==='hn'){ save.hero=Object.assign(H(),{name:e.target.value.slice(0,16)}); persist(); }
+});
+
+app.addEventListener('submit', e => {
+  const f = e.target.closest('form[data-form]'); if(!f) return; e.preventDefault();
+  const v = id => f.querySelector('#'+id).value.trim();
+  const kind = f.dataset.form;
+  if(kind==='spelling'){ const w=v('sw').toLowerCase().replace(/[^a-z'-]/g,''); if(!w) return; save.custom.spelling.push({w,h:v('sh')}); }
+  if(kind==='hfw'){ if(!v('hs')||!v('ha')) return; let s=v('hs'); if(!/_{3,}/.test(s)) s+=' ___'; save.custom.hfw.push({s,a:v('ha')}); }
+  if(kind==='grammar'){ const d=[v('gd1'),v('gd2')].filter(Boolean); if(!d.length) return; save.custom.grammar.push({t:'My questions',q:v('gq'),a:v('ga'),d}); }
+  persist(); render();
+});
+
+// Register Service Worker for offline support (PWA)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+render();
+</script>
+
+</body></html>

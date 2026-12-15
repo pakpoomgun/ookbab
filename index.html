@@ -216,6 +216,23 @@ h1{background:linear-gradient(90deg,var(--m1),var(--m2) 60%,var(--m3));-webkit-b
 .burst i{position:absolute;font-style:normal;font-size:26px;animation:pop 1s ease-out var(--d) both}
 @keyframes pop{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--x),calc(var(--y) + 170px)) scale(1);opacity:0}}
 </style>
+<style>
+.chip.low{color:var(--bad);border-color:var(--bad)}
+.cstat{gap:8px;align-items:center}.cstat .chip{min-height:38px;font-size:15px;padding:4px 10px}.cstat .add{min-height:40px;padding:4px 14px;font-size:16px}
+.cc .warn{position:absolute;right:1px;top:0;font-size:.45em;z-index:2}
+.pal small{font-size:12px}
+</style>
+<style>
+.cityw{position:relative;overflow:auto;max-height:56vh;border:3px solid var(--line);border-radius:20px;background:var(--line);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.cityin{position:relative;width:max-content}
+.cityin .city{grid-template-columns:repeat(16,44px);grid-auto-rows:44px;gap:3px;padding:6px;width:max-content;max-width:none;margin:0;border:0;border-radius:0}
+.cityin .cc{width:44px;height:44px;font-size:26px;aspect-ratio:auto}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ag{position:absolute;left:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:22px;transition:transform .8s linear;z-index:3;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
+.ag b{display:block;font-weight:400}
+.ag.p b{animation:bob .45s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
+</style>
 <style>body{margin:0}</style></head><body>
 <div class="wrap">
   <header>
@@ -649,7 +666,7 @@ function rushStart(){ G.rush=true; G.left=60; G.score=0; G.streak=0; G.best=0; c
     const e=$('#rt'), b=$('#rtb'); if(e){ e.textContent=G.left+'s'; e.parentElement.classList.toggle('low',G.left<=10); } if(b) b.style.width=(G.left/60*100)+'%';
     if(G.left<=0) rushEnd(); },1000); }
 function rushPick(v,q){ if(G.done||G.left<=0) return; if(q.speakOpts) say(v);
-  if(v===q.a){ G.streak++; G.best=Math.max(G.best,G.streak); G.points++; const p=10+2*Math.min(G.streak,10); G.score+=p; G.picked[v]='good'; sfxGood(); G.fb={k:'good',t:'+'+p}; if(G.streak%5===0) burst(); }
+  if(v===q.a){ G.streak++; G.best=Math.max(G.best,G.streak); G.points++; const p=10+2*Math.min(G.streak,10); G.score+=p; G.picked[v]='good'; sfxGood(); save.earned=(save.earned||0)+1; G.fb={k:'good',t:'+'+p}; if(G.streak%5===0) burst(); }
   else { G.streak=0; G.left=Math.max(0,G.left-5); G.picked[v]='bad'; G.picked[q.a]='good'; sfxBad(); G.fb={k:'bad',t:'−5s'}; }
   const ok=v===q.a; G.done=true; render();
   setTimeout(()=>{ if(!G||!G.rush||S.screen!=='play') return; G.i++; if(G.i>=G.qs.length||G.left<=0) return rushEnd(); setupQ(); render(); if(G.qs[G.i].play) mplay(G.qs[G.i].play); },ok?450:1100); }
@@ -671,7 +688,7 @@ function setCloud(st){ if(st) cloud.st=st; const e=$('#cloud'); if(!e) return; e
 function mergeSave(a,b){ const ep=Math.max(a.resetAt||0,b.resetAt||0), use=[a,b].filter(x=>(x.resetAt||0)===ep);
   const m=Object.assign({},(a.ts||0)>=(b.ts||0)?a:b); m.resetAt=ep; m.stars={};
   use.forEach(x=>Object.entries(x.stars||{}).forEach(([k,v])=>{ m.stars[k]=Math.max(m.stars[k]||0,v); }));
-  m.rushBest=Math.max(...use.map(x=>x.rushBest||0)); m.bestStreak=Math.max(...use.map(x=>x.bestStreak||0));
+  m.rushBest=Math.max(...use.map(x=>x.rushBest||0)); m.bestStreak=Math.max(...use.map(x=>x.bestStreak||0)); m.earned=Math.max(a.earned||0,b.earned||0); m.spent=Math.max(a.spent||0,b.spent||0);
   const l=use.slice().sort((x,y)=>(y.lastDay||'').localeCompare(x.lastDay||'')||(y.streak||0)-(x.streak||0))[0]; m.lastDay=l.lastDay; m.streak=l.streak;
   m.custom=Object.assign({spelling:[],hfw:[],grammar:[]},m.custom); return m; }
 async function cloudCall(body){ const c=new AbortController(), t=setTimeout(()=>c.abort(),15000);
@@ -693,6 +710,28 @@ function cloudPane(){ const on=cloud.url&&cloud.code, stx={ok:'ซิงก์�
   :`<label for="cu">URL ของ Web App (Apps Script)</label><input id="cu" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"><button class="add" data-act="cloud-url">บันทึก URL</button>`}
   <p>${esc(cloud.msg||(on?stx||'เชื่อมต่อแล้ว':cloud.url?'จดรหัสไว้ แล้วกรอกในเครื่องอื่นเพื่อเล่นต่อ':''))}</p></div>`; }
 
+
+/* ===== CITY LIFE: รถวิ่ง คนเดิน ===== */
+const UP=47, UO=6; let anim=null;
+function animStop(){ if(anim){ clearInterval(anim.t); anim=null; } }
+function animStart(){ animStop(); if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; anim={t:setInterval(animTick,800),a:[]}; animTick(); }
+function agPlace(g){ g.el.style.transform=`translate(${UO+(g.i%CW)*UP}px,${UO+Math.floor(g.i/CW)*UP}px)${g.flip?' scaleX(-1)':''}`; }
+function animTick(){ const fx=$('#fx'); if(S.screen!=='city'||!anim||!fx){ animStop(); return; } if(document.hidden) return;
+  const c=cityGet(), car=g=>g.k==='c', okT=g=>car(g)?c.t[g.i]==='road':['road','grass','flower'].includes(c.t[g.i]);
+  anim.a.forEach(g=>{ if(!okT(g)){ g.el.remove(); g.dead=true; return; } if(!car(g)&&Math.random()<.4) return;
+    const q=g.i%CW, r=Math.floor(g.i/CW), nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>({dx,dy,j:(r+dy)*CW+q+dx,in:q+dx>=0&&q+dx<CW&&r+dy>=0&&r+dy<CH})).filter(o=>o.in&&(car(g)?c.t[o.j]==='road':['road','grass','flower'].includes(c.t[o.j])));
+    if(!nb.length){ g.el.remove(); g.dead=true; return; }
+    const fwd=nb.find(o=>o.dx===g.dx&&o.dy===g.dy), oth=nb.filter(o=>!(o.dx===-g.dx&&o.dy===-g.dy)), p=fwd&&Math.random()<.75?fwd:(oth.length?rnd(oth):nb[0]);
+    g.dx=p.dx; g.dy=p.dy; g.i=p.j; if(p.dx) g.flip=car(g)?p.dx>0:p.dx<0; agPlace(g); });
+  anim.a=anim.a.filter(g=>!g.dead);
+  const roads=[], walk=[]; c.t.forEach((t,i)=>{ if(t==='road') roads.push(i); if(t==='road'||t==='grass'||t==='flower') walk.push(i); });
+  const x=cityStats(), want={c:Math.min(14,Math.floor(roads.length/5)),p:Math.min(18,Math.floor(x.pop/3)+x.chars)};
+  ['c','p'].forEach(k=>{ const mine=anim.a.filter(g=>g.k===k);
+    while(mine.length>want[k]){ const g=mine.pop(); g.el.remove(); anim.a.splice(anim.a.indexOf(g),1); }
+    for(let n=mine.length;n<want[k];n++){ const pool=k==='c'?roads:walk; if(!pool.length) break; const el=document.createElement('span'); el.className='ag '+k;
+      el.innerHTML='<b>'+(k==='c'?rnd(['🚗','🚕','🚙','🚌','🚓','🚑','🚚']):rnd(['🚶','🚶‍♀️','🧒','🏃','🧑‍🦯','🚴']))+'</b>';
+      const g={k,el,i:rnd(pool),dx:0,dy:0,flip:Math.random()<.5}; agPlace(g); fx.appendChild(el); anim.a.push(g); } }); }
+function cityAfter(){ const w=$('#cityw'); if(w){ if(S.cs){ w.scrollLeft=S.cs[0]; w.scrollTop=S.cs[1]; } else { w.scrollLeft=(w.scrollWidth-w.clientWidth)/2; w.scrollTop=(w.scrollHeight-w.clientHeight)/2; } } animStart(); }
 /* ตัวละครสไตล์เกมต่อสู้ (ออกแบบเองทั้งหมด ไม่ใช่ตัวละครจากเกมใด) ตกแต่งได้ */
 const HERO_DEF = {name:'',char:0,skin:1,hair:1,hairColor:0,shirt:1,emblem:0,acc:1,item:1,fx:0,bg:0};
 const H = () => Object.assign({}, HERO_DEF, save.hero);
@@ -842,7 +881,7 @@ function viewHero(){
     <span class="chip">🏆 ระดับ ${RANK(tot)} · ★ ${tot}</span>
     <label for="hn">ชื่อตัวละคร</label><input id="hn" maxlength="16" value="${esc(h.name)}" placeholder="ใส่ชื่อ" autocomplete="off">
     <button class="ghost" data-act="hero-rand">🎲 สุ่มตัวละคร</button><button class="ghost" data-act="city">🏙️ ไปสร้างเมือง</button>
-    <p>เล่นเกมให้ได้ดาวเพื่อปลดล็อกตัวละครและของตกแต่งใหม่</p></div>${groups}`;
+    <p>ความสามารถในเมือง: ${CROLE[h.char|0].t}</p><p>เล่นเกมให้ได้ดาวเพื่อปลดล็อกตัวละครและของตกแต่งใหม่ ตอบถูกครั้งแรกได้เหรียญ 🪙 ไปสร้างเมือง</p></div>${groups}`;
 }
 function viewKeys(q){
   const song=q.type==='song', show=song||!q.blind||G.tries>0||G.done;
@@ -955,23 +994,61 @@ function viewParent(){
 }
 
 function render(){
-  $('#total').textContent = '★ ' + totalStars();
+  const cw0=$('#cityw'); if(cw0) S.cs=[cw0.scrollLeft,cw0.scrollTop];
+  $('#total').textContent = '★ ' + totalStars() + ' · 🪙 ' + coinBal();
   $('#mute').textContent = save.mute ? 'Sound off' : 'Sound on'; setCloud();
   app.innerHTML = {home:viewHome,play:viewPlay,result:viewResult,parent:viewParent,hero:viewHero,city:viewCity}[S.screen]();
+  if(S.screen==='city') cityAfter(); else animStop();
 }
 
 /* ===================== CITY BUILDER ===================== */
-const CW=8, CH=8;
+const CW=16, CH=16;
+const embed=(a,f)=>{ const o=Array(CW*CH).fill(f); a.forEach((v,i)=>{ o[(Math.floor(i/8)+4)*CW+(i%8)+4]=v; }); return o; };
+const T=(id,n,e,need,cost,o={})=>Object.assign({id,n,e,need,cost},o);
 const TILES=[
- {id:'road',n:'ถนน',e:'',need:0},{id:'grass',n:'หญ้า',e:'',need:0},{id:'water',n:'บ่อน้ำ',e:'',need:0},
- {id:'house',n:'บ้าน',e:'🏠',need:0},{id:'school',n:'โรงเรียน',e:'🏫',need:0},{id:'shop',n:'ร้านค้า',e:'🏪',need:0},
- {id:'tree',n:'ต้นไม้',e:'🌳',need:0},{id:'flower',n:'ดอกไม้',e:'🌷',need:0},{id:'fountain',n:'น้ำพุ',e:'⛲',need:0},
- {id:'zoo',n:'สวนสัตว์',e:'🐘',need:0},{id:'clinic',n:'โรงพยาบาล',e:'🏥',need:3},{id:'hall',n:'โรงละคร',e:'🎭',need:5},
- {id:'stadium',n:'สนามกีฬา',e:'🏟️',need:6},{id:'castle',n:'ปราสาท',e:'🏰',need:10},{id:'rocket',n:'จรวด',e:'🚀',need:14}];
+ T('road','ถนน','',0,1),T('grass','หญ้า','',0,0),T('water','บ่อน้ำ','',0,3),
+ T('house','บ้าน','🏠',0,10,{pop:4,pw:1}),T('condo','คอนโด','🏢',4,40,{pop:10,pw:2}),
+ T('shop','ร้านค้า','🏪',0,15,{jobs:3,inc:1,pw:1}),T('factory','โรงงาน','🏭',2,50,{jobs:8,inc:4,happy:-4,pw:3}),
+ T('power','โรงไฟฟ้า','⚡',0,40,{pw:-12,happy:-1}),
+ T('school','โรงเรียน','🏫',0,30,{jobs:3,pw:1}),T('library','ห้องสมุด','📚',4,35,{jobs:2,happy:3,pw:1}),
+ T('clinic','โรงพยาบาล','🏥',3,35,{jobs:3,pw:1}),T('fire','ดับเพลิง','🚒',6,40,{jobs:3,pw:1}),
+ T('tree','ต้นไม้','🌳',0,3,{happy:1}),T('flower','ดอกไม้','🌷',0,2,{happy:1}),T('fountain','น้ำพุ','⛲',0,12,{happy:2}),
+ T('zoo','สวนสัตว์','🐘',0,40,{jobs:4,happy:4,inc:1,pw:1}),T('hall','โรงละคร','🎭',5,45,{jobs:3,happy:5,inc:2,pw:1}),
+ T('stadium','สนามกีฬา','🏟️',6,80,{jobs:6,happy:6,inc:3,pw:2}),T('bank','ธนาคาร','🏦',8,70,{jobs:4,inc:4,pw:1}),
+ T('hotel','โรงแรม','🏨',7,60,{jobs:5,inc:3,happy:1,pw:1}),T('ferris','ชิงช้าสวรรค์','🎡',9,90,{jobs:3,happy:6,inc:3,pw:1}),
+ T('castle','ปราสาท','🏰',10,150,{jobs:5,happy:8,inc:5}),T('rocket','จรวด','🚀',14,200,{jobs:6,happy:5,inc:8,pw:2}),
+ T('airport','สนามบิน','✈️',12,180,{jobs:8,inc:7,happy:-2,pw:2})];
+const CROLE=[{h:3,i:0,p:0,t:'นักดนตรี ความสุข +3'},{h:1,i:1,p:0,t:'นินจา ความสุข +1 รายได้ +1'},{h:0,i:2,p:0,t:'นักบินอวกาศ รายได้ +2'},{h:2,i:1,p:0,t:'อัศวิน ความสุข +2 รายได้ +1'},{h:0,i:0,p:2,t:'หุ่นยนต์ ประหยัดไฟ 2'},{h:2,i:1,p:0,t:'ไดโนน้อย ความสุข +2 รายได้ +1'}];
+const CCOST=5, coinBal=()=>Math.max(0,100+(save.earned||0)-(save.spent||0));
+const eff=t=>[t.pop&&'👥+'+t.pop,t.jobs&&'💼+'+t.jobs,t.happy&&'😊'+(t.happy>0?'+':'')+t.happy,t.inc&&'📈+'+t.inc,t.pw>0&&'⚡-'+t.pw,t.pw<0&&'⚡+'+(-t.pw)].filter(Boolean).join(' ');
+let CB=new Set();
+const GOALS=[
+ {id:'g1',n:'มีประชากร 12 คน',ok:x=>x.pop>=12,r:20},{id:'g2',n:'สร้างโรงเรียน',ok:x=>x.cnt.school>0,r:20},
+ {id:'g3',n:'สร้างโรงไฟฟ้า',ok:x=>x.cnt.power>0,r:25},{id:'g4',n:'ความสุข 70% ขึ้นไป (ประชากร 8+)',ok:x=>x.hap>=70&&x.pop>=8,r:30},
+ {id:'g5',n:'รายได้ 5 เหรียญ/นาที',ok:x=>x.inc>=5,r:40},{id:'g6',n:'มีชาวเมือง 5 ตัวละคร',ok:x=>x.chars>=5,r:40},
+ {id:'g7',n:'ประชากร 40 คน',ok:x=>x.pop>=40,r:60},{id:'g8',n:'มีโรงพยาบาล ดับเพลิง และห้องสมุด',ok:x=>x.cnt.clinic&&x.cnt.fire&&x.cnt.library,r:60},
+ {id:'g9',n:'ประชากร 80 คน ไฟฟ้าพอใช้',ok:x=>x.pop>=80&&x.powerOk,r:100},{id:'g10',n:'สร้างสนามบิน',ok:x=>x.cnt.airport>0,r:120}];
+function cityStats(){ const c=cityGet(); let pop=0,jobs=0,hap=50,inc=0,use=0,cap=0,chars=0; const cnt={}, bad=new Set();
+  c.t.forEach((id,i)=>{ const t=TMAP[id]; if(!t||['grass','road','water'].includes(id)) return;
+    if((t.pop||t.jobs)&&!cityNear(i).some(j=>j!==i&&c.t[j]==='road')){ bad.add(i); return; }
+    cnt[id]=(cnt[id]||0)+1; pop+=t.pop||0; jobs+=t.jobs||0; hap+=t.happy||0; inc+=t.inc||0; if(t.pw>0) use+=t.pw; else cap-=t.pw||0; });
+  c.w.forEach(w=>{ if(!w) return; const r=CROLE[w.char|0]||CROLE[0]; chars++; hap+=r.h; inc+=r.i; use-=r.p; });
+  use=Math.max(0,use); const sv=(h,p)=>Math.max(0,Math.ceil(pop/p)-h), def=sv((cnt.school||0)+(cnt.library||0),15)+sv(cnt.clinic||0,20)+sv(cnt.fire||0,30);
+  hap-=Math.min(20,def*4)+Math.min(10,Math.max(0,pop-jobs)); hap=Math.max(0,Math.min(100,hap));
+  const powerOk=use<=cap, f=(hap>=60?1:hap>=30?.7:.4)*(powerOk?1:.5), im=+((Math.min(pop,jobs)*.5+inc)*f).toFixed(1);
+  return {pop,jobs,hap,inc:im,use,cap,def,chars,cnt,bad,powerOk}; }
+function cityPending(c,x){ if(!c.at){ c.at=Date.now(); return 0; } return Math.floor(Math.min(60,(Date.now()-c.at)/60000)*x.inc); }
+function checkGoals(x){ let m=''; GOALS.forEach(g=>{ if(!save.stars['goal:'+g.id]&&g.ok(x)){ save.stars['goal:'+g.id]=1; save.earned=(save.earned||0)+g.r; m+=`🎉 ภารกิจสำเร็จ: ${g.n} (+★1 +🪙${g.r}) `; } }); return m; }
+function statsHTML(x){ x=x||cityStats(); const c=cityGet(), p=cityPending(c,x);
+  const tip=x.bad.size?'⚠️ มีอาคารไม่ติดถนน ไม่ทำงาน ลองวางถนนข้างๆ':!x.powerOk?'⚡ ไฟไม่พอ รายได้ลดครึ่ง สร้างโรงไฟฟ้าเพิ่ม':x.def>0?'ขาดบริการ (โรงเรียน/ห้องสมุด/โรงพยาบาล/ดับเพลิง) ความสุขลดลง':x.pop>x.jobs?'คนตกงาน สร้างร้านค้า/โรงงานเพิ่ม':'เมืองกำลังไปได้สวย! ขยายต่อได้เลย';
+  return `<span class="chip star">🪙 ${coinBal()}</span><span class="chip">👥 ${x.pop}</span><span class="chip">💼 ${x.jobs}</span><span class="chip ${x.hap<40?'low':''}">😊 ${x.hap}%</span><span class="chip ${x.powerOk?'':'low'}">⚡ ${x.use}/${x.cap}</span><span class="chip">📈 ${x.inc}/นาที</span><button class="add" data-act="city-collect" ${p?'':'disabled'}>💰 เก็บภาษี ${p}</button><p style="flex-basis:100%;margin:0;color:var(--muted);font-size:15px">${tip}</p>`; }
+function cityRefresh(){ const x=cityStats(); CB=x.bad; const m=checkGoals(x); const e=$('#cstats'); if(e) e.innerHTML=statsHTML(x); if(m){ persist(); tone(880,.2); burst(); const h=$('#cityHint'); if(h) h.textContent=m; if(S.cityTab==='goal') render(); } $('#total').textContent='★ '+totalStars()+' · 🪙 '+coinBal(); }
+function cityMsg(t){ const h=$('#cityHint'); if(h) h.textContent=t; }
 const TMAP = Object.fromEntries(TILES.map(t=>[t.id,t]));
 const SAMPLE=['tgghrhgt','tgggrggf','rrrrrrrr','gsgmrzgg','ggggrggt','wwgprghg','wwggrggt','wgfgrfft'];
 const SMAP={t:'tree',g:'grass',h:'house',r:'road',f:'flower',s:'school',m:'shop',z:'zoo',w:'water',p:'fountain'};
-function cityGet(){ const c=save.city; if(!c||!Array.isArray(c.t)||!Array.isArray(c.w)||c.t.length!==CW*CH||c.w.length!==CW*CH) save.city={t:Array(CW*CH).fill('grass'),w:Array(CW*CH).fill(null)}; return save.city; }
+function cityGet(){ const c=save.city; if(c&&Array.isArray(c.t)&&Array.isArray(c.w)&&c.t.length===64&&c.w.length===64){ c.t=embed(c.t,'grass'); c.w=embed(c.w,null); }
+  if(!c||!Array.isArray(c.t)||!Array.isArray(c.w)||c.t.length!==CW*CH||c.w.length!==CW*CH) save.city={t:Array(CW*CH).fill('grass'),w:Array(CW*CH).fill(null)}; return save.city; }
 const citySnap = n => { const h=Object.assign({},H(),{char:n,fx:0,bg:0}); delete h.name; return h; };
 const cityNear = i => { const r=Math.floor(i/CW), q=i%CW, o=[i]; if(r>0)o.push(i-CW); if(r<CH-1)o.push(i+CW); if(q>0)o.push(i-1); if(q<CW-1)o.push(i+1); return o; };
 const cityCls = (c,i) => 'cc t-'+(['road','water'].includes(c.t[i])?c.t[i]:'grass');
@@ -985,20 +1062,21 @@ function cityStyle(c,i){
   return 'background:'+L.join(',')+',var(--road)';
 }
 const cityInner = (c,i) => { const t=TMAP[c.t[i]]||TMAP.grass, w=c.w[i];
-  return (t.e?`<span class="em${w?' sm':''}" aria-hidden="true">${t.e}</span>`:'')+(w?`<span class="ch">${heroSVG(w,'happy',true)}</span>`:''); };
+  return (t.e?`<span class="em${w?' sm':''}" aria-hidden="true">${t.e}</span>`:'')+(w?`<span class="ch">${heroSVG(w,'happy',true)}</span>`:'')+(CB.has(i)?'<span class="warn" aria-hidden="true">⚠️</span>':''); };
 const cityLabel = (c,i) => `แถว ${Math.floor(i/CW)+1} ช่อง ${i%CW+1}: ${(TMAP[c.t[i]]||TMAP.grass).n}${c.w[i]?' มี'+CHARS[c.w[i].char|0]:''}`;
 const cityBtn = (c,i) => `<button class="${cityCls(c,i)}" style="${cityStyle(c,i)}" data-act="city-put" data-i="${i}" aria-label="${esc(cityLabel(c,i))}">${cityInner(c,i)}</button>`;
 const cityMapHTML = () => { const c=cityGet(); return Array.from({length:CW*CH},(_,i)=>cityBtn(c,i)).join(''); };
 function cityPatch(i){ const b=document.querySelector(`#city [data-i="${i}"]`); if(!b) return; const c=cityGet();
   b.className=cityCls(c,i); b.setAttribute('style',cityStyle(c,i)); b.setAttribute('aria-label',cityLabel(c,i)); b.innerHTML=cityInner(c,i); }
 function cityHint(){ const t=S.tool||{k:'tile',v:'road'};
-  return t.k==='erase'?'ยางลบ: แตะเพื่อลบตัวละคร หรือสิ่งก่อสร้าง':'กำลังวาง: '+(t.k==='char'?CHARS[+t.v]:(TMAP[t.v]||TMAP.road).n); }
+  return t.k==='erase'?'ยางลบ: แตะเพื่อลบตัวละคร หรือสิ่งก่อสร้าง':t.k==='char'?'วาง '+CHARS[+t.v]+' 🪙'+CCOST+' · '+CROLE[+t.v].t:'วาง '+(TMAP[t.v]||TMAP.road).n+' 🪙'+(TMAP[t.v]||TMAP.road).cost+' '+eff(TMAP[t.v]||TMAP.road); }
 function cityPut(i){
   const c=cityGet(), tl=S.tool||{k:'tile',v:'road'}, tot=totalStars();
-  if(tl.k==='erase'){ if(c.w[i]) c.w[i]=null; else c.t[i]='grass'; tone(300,.08); }
-  else if(tl.k==='tile'){ const t=TMAP[tl.v]; if(!t||tot<t.need) return; c.t[i]=t.id; if(t.id==='water') c.w[i]=null; tone(520,.08); }
-  else { const n=+tl.v; if(tot<(CHAR_NEED[n]||0)) return; if(c.t[i]==='water'){ tone(190,.2); return; } c.w[i]=citySnap(n); tone(700,.1); }
-  persist(); cityNear(i).forEach(cityPatch);
+  const pay=(cost,refund)=>{ if(coinBal()+refund<cost){ cityMsg('เหรียญไม่พอ! เล่นเกมเพื่อสะสมเหรียญ 🪙'); tone(190,.2); return false; } save.earned=(save.earned||0)+refund; save.spent=(save.spent||0)+cost; return true; };
+  if(tl.k==='erase'){ if(c.w[i]) c.w[i]=null; else { const o=TMAP[c.t[i]]; save.earned=(save.earned||0)+Math.floor((o&&o.cost||0)/2); c.t[i]='grass'; } tone(300,.08); }
+  else if(tl.k==='tile'){ const t=TMAP[tl.v]; if(!t||tot<t.need||c.t[i]===t.id) return; const o=TMAP[c.t[i]]; if(!pay(t.cost,Math.floor((o&&o.cost||0)/2))) return; c.t[i]=t.id; if(t.id==='water') c.w[i]=null; tone(520,.08); }
+  else { const n=+tl.v; if(tot<(CHAR_NEED[n]||0)) return; if(c.t[i]==='water'){ tone(190,.2); return; } if(!pay(CCOST,0)) return; c.w[i]=citySnap(n); tone(700,.1); }
+  persist(); CB=cityStats().bad; cityNear(i).forEach(cityPatch); cityRefresh();
 }
 function cityWalk(){
   const c=cityGet(), ok=['grass','road','flower']; let moved=false;
@@ -1010,20 +1088,23 @@ function cityWalk(){
   if(moved){ persist(); tone(440,.08); tone(520,.08,.1); $('#city').innerHTML=cityMapHTML(); }
 }
 function viewCity(){
+  CB=cityStats().bad; const m0=checkGoals(cityStats()); if(m0) persist();
   const tot=totalStars(), tab=S.cityTab||'build', tl=S.tool||(S.tool={k:'tile',v:'road'}), ask=S.cityConfirm;
   const pal=(k,v,on,lock,need,pv,label)=>`<button class="pal ${on?'sel':''}" data-act="city-tool" data-k="${k}" data-v="${v}" aria-pressed="${on}" ${lock?'disabled':''}><span class="pv">${lock?'🔒':pv}</span><small>${lock?'★ '+need:esc(label)}</small></button>`;
   const tilePv = t => t.e?`<span class="pv t-grass" style="width:44px">${t.e}</span>`:`<span class="pv t-${t.id}" style="${t.id==='road'?cityStyle({t:['road','road']},0).replace(/^/,''):''}"></span>`;
   let inner='';
-  if(tab==='build') inner=`<div class="pals">${TILES.map(t=>{ const lock=tot<t.need; return `<button class="pal ${tl.k==='tile'&&tl.v===t.id?'sel':''}" data-act="city-tool" data-k="tile" data-v="${t.id}" aria-pressed="${tl.k==='tile'&&tl.v===t.id}" ${lock?'disabled':''}>${lock?'<span class="pv">🔒</span><small>★ '+t.need+'</small>':tilePv(t)+'<small>'+t.n+'</small>'}</button>`; }).join('')}</div>`;
+  if(tab==='build') inner=`<div class="pals">${TILES.map(t=>{ const lock=tot<t.need; return `<button class="pal ${tl.k==='tile'&&tl.v===t.id?'sel':''}" data-act="city-tool" data-k="tile" data-v="${t.id}" aria-pressed="${tl.k==='tile'&&tl.v===t.id}" ${lock?'disabled':''}>${lock?'<span class="pv">🔒</span><small>★ '+t.need+'</small>':tilePv(t)+'<small>'+t.n+'<br>🪙'+t.cost+'</small>'}</button>`; }).join('')}</div>`;
   else if(tab==='char') inner=`<div class="pals">${CHARS.map((n,c)=>{ const lock=tot<CHAR_NEED[c], on=tl.k==='char'&&+tl.v===c;
     return `<button class="pal ${on?'sel':''}" data-act="city-tool" data-k="char" data-v="${c}" aria-pressed="${on}" ${lock?'disabled':''}><span class="pv">${lock?'🔒':heroSVG(citySnap(c),'happy',true)}</span><small>${lock?'★ '+CHAR_NEED[c]:n}</small></button>`; }).join('')}</div>`;
+  else if(tab==='goal') inner=`<div class="list">${GOALS.map(g=>{ const d=save.stars['goal:'+g.id]; return `<div class="item"><span>${d?'✅':'⬜'} ${g.n}</span><span>★1 🪙${g.r}</span></div>`; }).join('')}</div>`;
   else if(ask) inner=`<p style="margin:0">${ask==='clear'?'ล้างแผนที่ทั้งหมดใช่ไหม?':'เปลี่ยนเป็นเมืองตัวอย่าง? เมืองเดิมจะหายไป'}</p><div class="row"><button class="add" style="background:var(--bad);color:#fff" data-act="city-yes">ตกลง</button><button class="ghost" data-act="city-no">ยกเลิก</button></div>`;
   else inner=`<div class="pals">${pal('erase','x',tl.k==='erase',false,0,'🧽','ยางลบ')}</div><div class="row"><button class="ghost" data-act="city-walk">🚶 ให้เดินเล่น</button><button class="ghost" data-act="city-ask" data-w="sample">🎲 เมืองตัวอย่าง</button><button class="ghost" data-act="city-ask" data-w="clear">🗑️ ล้างแผนที่</button></div>`;
   const tb=(t,l)=>`<button class="tab ${tab===t?'on':''}" role="tab" aria-selected="${tab===t}" data-act="city-tab" data-t="${t}">${l}</button>`;
   return `<div class="bar"><button class="back" data-act="home">← กลับ</button><h2 class="q" style="font-size:24px;flex:1">🏙️ เมืองของฉัน</h2></div>
-  <p style="margin:0;color:var(--muted);font-size:16px">เลือกของจากแถบด้านล่าง แล้วแตะช่องบนแผนที่เพื่อวาง ตัวละครจะใส่ชุดตามที่ตกแต่งไว้</p>
-  <div class="city" id="city">${cityMapHTML()}</div>
-  <div class="cpanel"><div class="tabs" role="tablist">${tb('build','🏗️ สร้าง')}${tb('char','🧑 ตัวละคร')}${tb('tool','🧰 เครื่องมือ')}</div>${inner}<div class="fb" id="cityHint" role="status" aria-live="polite">${cityHint()}</div></div>`;
+  <p style="margin:0;color:var(--muted);font-size:16px">เลือกของจากแถบด้านล่าง แล้วแตะช่องบนแผนที่เพื่อวาง (ลากเพื่อเลื่อนดูแผนที่) ตัวละครจะใส่ชุดตามที่ตกแต่งไว้</p>
+  <div class="row cstat" id="cstats">${statsHTML()}</div>
+  <div class="cityw" id="cityw"><div class="cityin"><div class="city" id="city">${cityMapHTML()}</div><div class="fx" id="fx"></div></div></div>
+  <div class="cpanel"><div class="tabs" role="tablist">${tb('build','🏗️ สร้าง')}${tb('char','🧑 ตัวละคร')}${tb('goal','🎯 ภารกิจ')}${tb('tool','🧰 เครื่องมือ')}</div>${inner}<div class="fb" id="cityHint" role="status" aria-live="polite">${cityHint()}</div></div>`;
 }
 
 /* ===================== GAME FLOW ===================== */
@@ -1042,7 +1123,7 @@ function startMode(k){
 }
 function finishQ(correctFirstTry){
   G.done=true;
-  if(correctFirstTry){ G.points++; G.streak++; G.best=Math.max(G.best||0,G.streak); if(G.streak>=3) tone(990,.15,.25); if(G.streak%3===0) burst(); } else G.streak=0;
+  if(correctFirstTry){ G.points++; save.earned=(save.earned||0)+1; G.streak++; G.best=Math.max(G.best||0,G.streak); if(G.streak>=3) tone(990,.15,.25); if(G.streak%3===0) burst(); } else G.streak=0;
 }
 function nextQ(){
   G.i++;
@@ -1050,7 +1131,7 @@ function nextQ(){
     const pct=G.points/G.qs.length, n=pct>=.9?3:pct>=.6?2:1;
     if(MODES[G.mode].daily){ const dk='daily:'+dayKey(); save.stars[dk]=Math.max(save.stars[dk]||0,n); G.bonus=dailyStreak(); }
     else{ save.stars[G.mode]=Math.max(save.stars[G.mode]||0,n); G.crown=G.points===G.qs.length&&!save.stars['crown:'+G.mode]; if(G.crown) save.stars['crown:'+G.mode]=1; }
-    persist();
+    save.earned=(save.earned||0)+n*3+(G.crown?5:0); persist();
     S.screen='result'; render(); sfxGood(); if(n===3) burst(); return;
   }
   setupQ(); render();
@@ -1130,18 +1211,19 @@ const onClick = e => {
     return render();
   }
   if(act==='undo'){ if(!G.done&&!G.lock){ G.built.pop(); render(); } return; }
-  if(act==='city'){ S.screen='city'; S.cityConfirm=''; render(); window.scrollTo(0,0); return; }
+  if(act==='city'){ S.screen='city'; S.cs=null; S.cityConfirm=''; render(); window.scrollTo(0,0); return; }
   if(act==='city-tab'){ S.cityTab=b.dataset.t; S.cityConfirm=''; return render(); }
   if(act==='city-tool'){ S.tool={k:b.dataset.k,v:b.dataset.v};
     app.querySelectorAll('[data-act="city-tool"]').forEach(x=>{ const on=x.dataset.k===S.tool.k&&x.dataset.v===S.tool.v; x.classList.toggle('sel',on); x.setAttribute('aria-pressed',on); });
     const hn=$('#cityHint'); if(hn) hn.textContent=cityHint(); return; }
   if(act==='city-put') return cityPut(+b.dataset.i);
+  if(act==='city-collect'){ const c=cityGet(), p=cityPending(c,cityStats()); if(!p) return; save.earned=(save.earned||0)+p; c.at=Date.now(); persist(); burst(); tone(880,.15); cityRefresh(); return; }
   if(act==='city-walk') return cityWalk();
   if(act==='city-ask'){ S.cityConfirm=b.dataset.w; return render(); }
   if(act==='city-no'){ S.cityConfirm=''; return render(); }
   if(act==='city-yes'){ const w=S.cityConfirm; S.cityConfirm='';
     if(w==='clear') save.city={t:Array(CW*CH).fill('grass'),w:Array(CW*CH).fill(null)};
-    else { const w2=Array(CW*CH).fill(null); w2[2*CW+3]=citySnap(0); w2[4*CW+4]=citySnap(1); save.city={t:SAMPLE.join('').split('').map(x=>SMAP[x]),w:w2}; }
+    else { const w2=Array(CW*CH).fill(null); w2[6*CW+7]=citySnap(0); w2[8*CW+8]=citySnap(1); save.city={t:embed(SAMPLE.join('').split('').map(x=>SMAP[x]),'grass'),w:w2}; }
     persist(); return render(); }
   if(act==='cloud-url'){ const u=($('#cu').value||'').trim(); if(/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){ cloud.url=u; lsSet('awsCloudUrl',u); cloud.msg=''; } else cloud.msg='URL ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้าย /exec'; return render(); }
   if(act==='cloud-new'){ cloud.code=newCode(); lsSet('awsCode',cloud.code); cloud.msg='รหัสของคุณคือ '+cloud.code+' (จดไว้ด้วยนะ)'; cloudSync(); return render(); }

@@ -14,9 +14,32 @@ A colourful educational game for Primary 2 students covering English, Thai langu
 - **ดนตรี**: เปียโนน้อย, นักสืบเสียง, เครื่องดนตรี, เล่นเพลง
 - ตัวละคร 6 แบบ + แต่งตัว + พลังพิเศษ
 - สร้างเมืองของตัวเอง (City Builder)
+- **ใหม่:** ⏱️ Safari Rush (60 วินาที ทุกวิชา คอมโบ ตอบผิดเสียเวลา 5 วินาที)
+- **ใหม่:** 🎯 ภารกิจวันนี้ (6 ข้อ เหมือนกันทุกเครื่อง เปลี่ยนใหม่ทุกวัน) + เล่นต่อเนื่องรับดาวโบนัส
+- **ใหม่:** 🔥 คอมโบ ดอกไม้ไฟ และ 👑 มงกุฎ (ตอบถูกครั้งแรกทุกข้อ ได้ดาวโบนัส +1)
+- **ใหม่:** ☁️ บันทึกดาวออนไลน์ เล่นต่อได้ทุกเครื่องด้วยรหัสผู้เล่น
 - ผู้ปกครองเพิ่มคำศัพท์และคำถามเองได้ (Parents menu)
 - รองรับโหมดมืด / แสง
 - ทำงานออฟไลน์ได้ (PWA)
+
+---
+
+## ☁️ บันทึกดาวออนไลน์ (ตั้งค่าครั้งเดียว ฟรี)
+
+ใช้ Google Sheet เป็นที่เก็บข้อมูล ผ่าน Google Apps Script
+
+1. สร้าง Google Sheet ใหม่ → เมนู **Extensions → Apps Script**
+2. ลบโค้ดเดิม วางโค้ดจากไฟล์ `Code.gs` → กด Save
+3. กด **Deploy → New deployment** → เลือกประเภท **Web app**
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+4. กด Deploy → อนุญาตสิทธิ์ → คัดลอก **Web app URL** (ลงท้าย `/exec`)
+5. เปิดเกม → **Parents** → วาง URL → กด **บันทึก URL** → กด **สร้างรหัสใหม่**
+6. จดรหัส (เช่น `ABCD-EFGH-JKLM`) ไปกรอกในเครื่องอื่น: **Parents → ใส่รหัส → เชื่อมต่อ**
+
+> อยากให้ทุกเครื่องไม่ต้องวาง URL เอง: เปิด `index.html` แล้วใส่ URL ที่ `const CLOUD_DEFAULT = ''`
+> ถ้าแก้โค้ด Apps Script ภายหลัง ต้อง Deploy → Manage deployments → New version ใหม่ทุกครั้ง
+> รหัสผู้เล่นทำหน้าที่เหมือนรหัสผ่าน อย่าแชร์ให้คนอื่น
 
 ---
 
@@ -55,6 +78,7 @@ animal-word-safari/
 ├── index.html          ← เกมหลัก
 ├── manifest.json       ← PWA manifest
 ├── sw.js               ← Service Worker (ออฟไลน์)
+├── Code.gs             ← (วางใน Apps Script ไม่ต้องอัปโหลดขึ้น GitHub ก็ได้)
 ├── icons/
 │   ├── icon-192.png
 │   ├── icon-512.png

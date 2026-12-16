@@ -1,7 +1,7 @@
 /* Animal Word Safari - Service Worker (v2)
    หน้าเว็บ: โหลดจากเน็ตก่อน (ได้เวอร์ชันใหม่เสมอ) ถ้าออฟไลน์ใช้ของที่แคชไว้
    ไฟล์อื่น: ใช้แคชก่อน | คำขอซิงก์ไปยัง Apps Script ไม่ผ่านแคช */
-const CACHE_NAME = 'animal-word-safari-v2';
+const CACHE_NAME = 'animal-word-safari-v3';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',

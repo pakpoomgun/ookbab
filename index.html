@@ -832,7 +832,7 @@ function burst(){ if(matchMedia('(prefers-reduced-motion:reduce)').matches) retu
   f.innerHTML=Array.from({length:14},(_,i)=>`<i style="--x:${(Math.random()*2-1)*150|0}px;--y:${-(60+Math.random()*120)|0}px;--d:${i*18}ms">${rnd(['⭐','✨','🎉','🎵'])}</i>`).join(''); document.body.appendChild(f); setTimeout(()=>f.remove(),1400); }
 
 /* ===================== CLOUD SYNC (Google Apps Script + Google Sheet) ===================== */
-const CLOUD_DEFAULT = ''; // ใส่ URL Web App (ลงท้าย /exec) ตรงนี้ เพื่อให้ทุกเครื่องใช้ร่วมกัน หรือกรอกในหน้า Parents
+const CLOUD_DEFAULT = 'https://script.google.com/macros/s/AKfycbxp0ad5sIDgOVcxKXg2S5H0z3zGgiTEcEYAFrp88uw2cA1_XtxInui01AC7J1sGSoJh2A/exec'; // ใส่ URL Web App (ลงท้าย /exec) ตรงนี้ เพื่อให้ทุกเครื่องใช้ร่วมกัน หรือกรอกในหน้า Parents
 const lsGet=k=>{ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }, lsSet=(k,v)=>{ try{ v?localStorage.setItem(k,v):localStorage.removeItem(k); }catch(e){} };
 const cloud={url:lsGet('awsCloudUrl')||CLOUD_DEFAULT, code:lsGet('awsCode'), st:'', t:0, busy:false, msg:'', q:0};
 const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12).replace(/(.{4})(?=.)/g,'$1-');

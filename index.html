@@ -208,6 +208,20 @@ h1{background:linear-gradient(90deg,var(--m1),var(--m2) 60%,var(--m3));-webkit-b
 .pal.sel{box-shadow:0 3px 0 var(--accent)}
 </style>
 <style>
+/* Science tab */
+.tabs .tab{min-width:0;padding:4px 2px}
+@media(max-width:520px){.tabs{gap:5px!important;padding:6px!important}.tabs .tab{font-size:15px}}
+.scipic{display:block;width:min(200px,56vw);height:auto;margin:0 auto}
+.mode.lesson{min-height:0}
+.learn{text-align:center;align-items:center}
+.lpic{font-size:84px;line-height:1.2}
+.lth{margin:0;font-size:21px;color:var(--muted)}
+.lnav{width:100%;justify-content:space-between}
+.lnav .next{align-self:auto}
+.lnav button:disabled{opacity:.35}
+</style>
+
+<style>
 [hidden]{display:none!important}
 .chip.combo{background:var(--bad-bg);border-color:var(--m1);color:var(--m1)}
 .chip.low b{color:var(--bad)}
@@ -476,7 +490,7 @@ Object.assign(MODES, {
 
 /* ===================== MUSIC CORNER =====================
    เพิ่มเพลงใหม่ที่ SONGS, เครื่องดนตรีที่ INST, ของตกแต่งตัวละครที่ HERO_OPTS + heroSVG */
-const subj = m => m.math ? 'math' : m.mu ? 'mu' : m.th ? 'th' : 'en';
+const subj = m => m.sci ? 'sci' : m.math ? 'math' : m.mu ? 'mu' : m.th ? 'th' : 'en';
 const SOL = ['โด','เร','มี','ฟา','ซอล','ลา','ที','โด'], LET = ['C','D','E','F','G','A','B','C'];
 const FREQ = [261.63,293.66,329.63,349.23,392,440,493.88,523.25];
 function mtone(f,at,d,v,type){ try{
@@ -648,12 +662,151 @@ Object.assign(MODES, {
 });
 
 
+/* ===================== SCIENCE (Life of Plants · Weather and Seasons) =====================
+   เพิ่มข้อใหม่ได้ใน SCI_Q ตามรูปแบบ [คำถาม, คำตอบที่ถูก, [ตัวเลือกผิด...], คำอธิบาย]  และเพิ่มบทเรียนใน SCI_LESSONS */
+const PARTS = [
+  ['roots','ราก','drink water and hold the plant in the soil'],
+  ['stem','ลำต้น','carries water up and holds the plant up'],
+  ['leaf','ใบ','makes food for the plant using sunlight'],
+  ['flower','ดอก','attracts bees and helps make seeds'],
+  ['fruit','ผล','protects the seeds inside']
+];
+function plantSVG(on,ask){
+  const g=(k,x)=>`<g opacity="${k===on?1:.28}">${x}</g>`, pos={roots:[150,218],stem:[122,120],leaf:[176,104],flower:[152,22],fruit:[48,132]}[on];
+  return `<svg class="scipic" viewBox="0 0 200 240" role="img" aria-label="A plant with one part highlighted"><rect width="200" height="240" rx="20" fill="#eaf8ff"/><path d="M0 178H200V220Q200 240 180 240H20Q0 240 0 220Z" fill="#c99b6d"/>
+  ${g('roots','<path d="M100 178V228M100 190Q70 196 58 222M100 190Q130 196 142 222M100 204Q84 210 80 230M100 204Q116 210 120 230" stroke="#6b3d1d" stroke-width="6" fill="none" stroke-linecap="round"/>')}
+  ${g('stem','<path d="M100 180V60" stroke="#1f7a35" stroke-width="11" stroke-linecap="round"/>')}
+  ${g('leaf','<path d="M104 126Q180 140 184 78Q116 72 104 126Z" fill="#3fbf5f" stroke="#14532d" stroke-width="3"/><path d="M110 122Q145 108 172 88" stroke="#14532d" stroke-width="3" fill="none"/>')}
+  ${g('flower','<g fill="#ff5d9e" stroke="#8a1c4f" stroke-width="3"><circle cx="100" cy="26" r="20"/><circle cx="129" cy="48" r="20"/><circle cx="118" cy="80" r="20"/><circle cx="82" cy="80" r="20"/><circle cx="71" cy="48" r="20"/></g><circle cx="100" cy="56" r="21" fill="#ffd23f" stroke="#8a5a00" stroke-width="3"/>')}
+  ${g('fruit','<path d="M98 112Q62 98 50 142" stroke="#1f7a35" stroke-width="6" fill="none"/><circle cx="48" cy="156" r="25" fill="#e5483f" stroke="#7d1511" stroke-width="3"/>')}
+  ${ask?`<text x="${pos[0]}" y="${pos[1]}" font-size="28" font-weight="800" text-anchor="middle" fill="#d6393f">?</text>`:''}</svg>`;
+}
+const SCI_Q = {
+  grow: [
+    ['What do plants need to grow?','water, sunlight and air',['candy and milk','toys and books'],'พืชต้องการน้ำ แสงแดด และอากาศ'],
+    ['Where does a plant get its energy to make food?','from the Sun',['from the Moon','from a rock'],'พืชใช้แสงอาทิตย์สร้างอาหาร'],
+    ['What will happen to a plant with no water?','It will wilt and die',['It will grow faster','It will grow more flowers'],'ไม่มีน้ำ พืชจะเหี่ยวและตาย'],
+    ['What is the first stage of a plant life cycle?','🫘 seed',['🌻 flower','🍎 fruit'],'เริ่มจากเมล็ด (seed)'],
+    ['What comes after a seed?','🌱 sprout',['🍎 fruit','🌻 flower'],'เมล็ดงอกเป็นต้นอ่อน (sprout)'],
+    ['What comes after a sprout?','🌿 young plant',['🫘 seed','🍎 fruit'],'ต้นอ่อนโตเป็นต้นกล้า (young plant)'],
+    ['What grows on the plant before the fruit?','🌼 flower',['🫘 seed coat','🪨 rock'],'ออกดอก (flower) ก่อน แล้วจึงมีผล'],
+    ['What can you find inside an apple?','seeds',['roots','leaves'],'ในผลมีเมล็ด (seeds)'],
+    ['Put them in order.','seed → sprout → plant → flower',['flower → seed → plant → sprout','plant → flower → sprout → seed'],'เมล็ด → งอก → ต้น → ดอก'],
+    ['When a seed starts to grow, we call it…','germination',['vacation','pollution'],'germination = การงอก'],
+    ['Which animal helps flowers make seeds?','🐝 bee',['🐟 fish','🐍 snake'],'ผึ้งพาละอองเรณูไปดอกอื่น'],
+    ['Which one is a root that we eat?','🥕 carrot',['🍌 banana','🥬 lettuce'],'แครอทเป็นรากที่เรากินได้'],
+    ['Which one is a leaf that we eat?','🥬 lettuce',['🥕 carrot','🍎 apple'],'ผักกาดหอมเป็นใบ']
+  ],
+  weather: [
+    ['☀️ What is the weather like?','sunny',['rainy','snowy'],'sunny = แดดออก'],
+    ['🌧️ What is the weather like?','rainy',['sunny','windy'],'rainy = ฝนตก'],
+    ['☁️ What is the weather like?','cloudy',['snowy','sunny'],'cloudy = มีเมฆมาก'],
+    ['💨 What is the weather like?','windy',['foggy','snowy'],'windy = ลมแรง'],
+    ['⛈️ What is the weather like?','stormy',['sunny','foggy'],'stormy = มีพายุ'],
+    ['❄️ What is the weather like?','snowy',['rainy','sunny'],'snowy = หิมะตก'],
+    ['🌫️ What is the weather like?','foggy',['windy','stormy'],'foggy = มีหมอก'],
+    ['It is raining. What should you take?','☂️ an umbrella',['🕶️ sunglasses','🪁 a kite'],'ฝนตกให้พกร่ม'],
+    ['It is very sunny. What should you wear?','🧢 a hat',['🧣 a scarf','🧤 gloves'],'แดดออกให้ใส่หมวก'],
+    ['It is very cold. What should you wear?','🧥 a coat',['🩳 shorts','🩴 sandals'],'อากาศหนาวใส่เสื้อโค้ต'],
+    ['Which weather is best for flying a kite?','💨 windy',['🌫️ foggy','⛈️ stormy'],'เล่นว่าวต้องมีลม'],
+    ['What may you see when the Sun shines after rain?','🌈 a rainbow',['❄️ snow','🌪️ a tornado'],'rainbow = รุ้ง'],
+    ['Where does rain come from?','clouds',['trees','the Moon'],'ฝนตกมาจากเมฆ'],
+    ['Which tool tells us how hot or cold it is?','🌡️ thermometer',['📏 ruler','⚖️ scale'],'thermometer = เทอร์โมมิเตอร์ ใช้วัดอุณหภูมิ'],
+    ['You hear thunder. What should you do?','🏠 go inside',['🌳 stand under a tree','🏊 go swimming'],'ได้ยินฟ้าร้อง ให้หลบในบ้านหรืออาคาร']
+  ],
+  seasons: [
+    ['How many seasons are there in Thailand?','3',['2','5'],'ไทยมี 3 ฤดู: ร้อน ฝน หนาว'],
+    ['How many seasons are there in countries like England or Japan?','4',['1','7'],'spring, summer, autumn, winter'],
+    ['🌷 Flowers bloom and baby animals are born. Which season is it?','spring',['autumn','winter'],'spring = ฤดูใบไม้ผลิ'],
+    ['🏖️ It is hot and we go to the beach. Which season is it?','summer',['winter','autumn'],'summer = ฤดูร้อน'],
+    ['🍂 Leaves turn orange and fall down. Which season is it?','autumn',['spring','summer'],'autumn หรือ fall = ฤดูใบไม้ร่วง'],
+    ['⛄ It is cold and we can make a snowman. Which season is it?','winter',['summer','spring'],'winter = ฤดูหนาว'],
+    ['🌧️ It rains a lot and rice farmers plant rice. Which season is it?','rainy season',['winter','autumn'],'rainy season = ฤดูฝน'],
+    ['What is another word for autumn?','fall',['jump','drop-in'],'autumn = fall'],
+    ['Which season comes after spring?','summer',['winter','autumn'],'spring → summer'],
+    ['Which season comes after summer?','autumn',['spring','winter'],'summer → autumn'],
+    ['Which season comes after autumn?','winter',['summer','spring'],'autumn → winter'],
+    ['Which season comes after winter?','spring',['autumn','summer'],'winter → spring แล้ววนใหม่'],
+    ['In Thailand, which season is Songkran in?','summer',['rainy season','winter'],'สงกรานต์ (เมษายน) อยู่ในฤดูร้อน'],
+    ['In Thailand, which season is it in December?','winter',['summer','rainy season'],'เดือนธันวาคมเป็นฤดูหนาว'],
+    ['Which season is the coolest?','winter',['summer','spring'],'winter หนาวที่สุด']
+  ]
+};
+const SCI_WORDS = [
+  {w:'seed',h:'A plant grows from a tiny ___.',e:'🫘'},{w:'root',h:'The ___ drinks water from the soil.',e:'🌱'},
+  {w:'stem',h:'The ___ holds the plant up.',e:'🌿'},{w:'leaf',h:'A ___ makes food for the plant.',e:'🍃'},
+  {w:'flower',h:'A bee lands on the ___.',e:'🌼'},{w:'fruit',h:'A mango is a sweet ___.',e:'🥭'},
+  {w:'sunny',h:'It is ___. Wear your hat.',e:'☀️'},{w:'rainy',h:'It is ___. Take an umbrella.',e:'🌧️'},
+  {w:'cloudy',h:'It is ___. I cannot see the Sun.',e:'☁️'},{w:'windy',h:'It is ___. Let us fly a kite.',e:'🪁'},
+  {w:'spring',h:'Flowers bloom in ___.',e:'🌷'},{w:'summer',h:'It is hot in ___.',e:'🏖️'},
+  {w:'autumn',h:'Leaves fall in ___.',e:'🍂'},{w:'winter',h:'It is cold in ___.',e:'⛄'},
+  {w:'season',h:'My favourite ___ is winter.',e:'📅'}
+];
+function partsQs(){
+  const out=[];
+  PARTS.forEach(([en,th,job])=>{
+    const o=PARTS.filter(x=>x[0]!==en);
+    out.push({type:'mc',tag:'Plant parts',q:'Which part of the plant is this?',pic:plantSVG(en,true),a:en,d:take(o.map(x=>x[0]),3),say:true,why:`${en} = ${th}`});
+    out.push({type:'mc',tag:'Plant parts',q:`Which part ${job}?`,a:en,d:take(o.map(x=>x[0]),3),say:true,why:`${en} (${th}) ${job}.`});
+  });
+  return take(out,8);
+}
+const sciMc = (k,tag) => take(SCI_Q[k],8).map(([q,a,d,why])=>({type:'mc',tag,q,a,d,say:true,why}));
+const SCI_LESSONS = {
+  plants:{name:'Life of Plants',th:'ชีวิตของพืช',ico:'🌻',cards:[
+    ['🌱','Plants are living things.','พืชเป็นสิ่งมีชีวิต'],
+    ['💧☀️💨','Plants need water, sunlight and air to grow.','พืชต้องการน้ำ แสงแดด และอากาศเพื่อเติบโต'],
+    [plantSVG('roots'),'Roots drink water and hold the plant in the soil.','ราก ดูดน้ำ และยึดต้นไว้ในดิน'],
+    [plantSVG('stem'),'The stem carries water up and holds the plant up.','ลำต้น ลำเลียงน้ำขึ้นไป และพยุงต้น'],
+    [plantSVG('leaf'),'Leaves use sunlight to make food for the plant.','ใบ ใช้แสงแดดสร้างอาหารให้พืช'],
+    [plantSVG('flower'),'Flowers attract bees and help make seeds.','ดอก ล่อผึ้ง และช่วยสร้างเมล็ด'],
+    [plantSVG('fruit'),'Fruits protect the seeds inside.','ผล ปกป้องเมล็ดที่อยู่ข้างใน'],
+    ['🫘','Life cycle 1: A seed sleeps in the soil.','วงจรชีวิต 1: เมล็ด อยู่ในดิน'],
+    ['🌱','Life cycle 2: The seed germinates and becomes a sprout.','วงจรชีวิต 2: เมล็ดงอก เป็นต้นอ่อน'],
+    ['🌿','Life cycle 3: The sprout grows into a plant with leaves.','วงจรชีวิต 3: โตเป็นต้นที่มีใบ'],
+    ['🌼🐝','Life cycle 4: The plant grows flowers. Bees come to visit.','วงจรชีวิต 4: ออกดอก ผึ้งมาช่วยผสมเกสร'],
+    ['🍎➡️🫘','Life cycle 5: Flowers become fruit with new seeds. It starts again!','วงจรชีวิต 5: ดอกกลายเป็นผล มีเมล็ดใหม่ แล้วเริ่มอีกครั้ง']
+  ]},
+  weather:{name:'Weather and Seasons',th:'สภาพอากาศและฤดูกาล',ico:'🌦️',cards:[
+    ['🌍','Weather is what the air and sky are like today.','สภาพอากาศ คือท้องฟ้าและอากาศในแต่ละวันเป็นอย่างไร'],
+    ['☀️','Sunny: the Sun is shining. Wear a hat.','sunny = แดดออก ใส่หมวกนะ'],
+    ['☁️','Cloudy: there are many clouds in the sky.','cloudy = มีเมฆมาก'],
+    ['🌧️☂️','Rainy: water falls from the clouds. Take an umbrella.','rainy = ฝนตก พกร่มด้วย'],
+    ['💨🪁','Windy: the air moves fast. We can fly a kite.','windy = ลมแรง เล่นว่าวได้'],
+    ['⛈️🏠','Stormy: rain, wind, thunder and lightning. Stay inside.','stormy = พายุ ฟ้าร้อง ฟ้าผ่า อยู่ในบ้านนะ'],
+    ['🌫️','Foggy: it is hard to see far away.','foggy = มีหมอก มองไกลไม่ค่อยเห็น'],
+    ['❄️🧥','Snowy: snow falls when it is very cold. Wear a coat.','snowy = หิมะตก ใส่เสื้อโค้ต'],
+    ['🌡️','A thermometer tells us how hot or cold it is.','เทอร์โมมิเตอร์ ใช้วัดว่าร้อนหรือเย็นแค่ไหน'],
+    ['🌷','Spring: it gets warmer and flowers bloom.','spring = ฤดูใบไม้ผลิ อากาศอุ่นขึ้น ดอกไม้บาน'],
+    ['🏖️','Summer: it is hot and the days are long.','summer = ฤดูร้อน อากาศร้อน กลางวันยาว'],
+    ['🍂','Autumn or fall: it gets cooler and leaves fall down.','autumn / fall = ฤดูใบไม้ร่วง อากาศเย็นลง ใบไม้ร่วง'],
+    ['⛄','Winter: it is cold. In some countries it snows.','winter = ฤดูหนาว บางประเทศมีหิมะ'],
+    ['🏖️🌧️🧣','Thailand has 3 seasons: summer, rainy season and winter.','ประเทศไทยมี 3 ฤดู: ฤดูร้อน ฤดูฝน และฤดูหนาว']
+  ]}
+};
+Object.assign(MODES, {
+  sci_parts:{sci:true,name:'Plant Parts',sub:'ส่วนต่าง ๆ ของพืช',ico:'🌻',c:'var(--m4)',build:partsQs},
+  sci_grow:{sci:true,name:'Seed to Flower',sub:'วงจรชีวิต และสิ่งที่พืชต้องการ',ico:'🌱',c:'var(--m3)',build:()=>sciMc('grow','Life of plants')},
+  sci_weather:{sci:true,name:'Weather Watch',sub:'สภาพอากาศแบบต่าง ๆ',ico:'🌦️',c:'var(--m2)',build:()=>sciMc('weather','Weather')},
+  sci_seasons:{sci:true,name:'Season Explorer',sub:'ฤดูกาล ของไทยและต่างประเทศ',ico:'🍂',c:'var(--m1)',build:()=>sciMc('seasons','Seasons')},
+  sci_words:{sci:true,name:'Science Words',sub:'ฟัง แล้วสะกดคำศัพท์วิทย์',ico:'🐝',c:'var(--m5)',build:()=>take(SCI_WORDS,8).map(x=>({type:'spell',tag:'Science word',...x}))}
+});
+function viewLearn(){
+  const L=SCI_LESSONS[S.lesson], n=L.cards.length, [pic,en,th]=L.cards[S.li];
+  return `<div class="bar"><button class="back" data-act="home">← Back</button><div class="prog"><i style="width:${(S.li+1)/n*100}%"></i></div><span class="chip">${S.li+1}/${n}</span></div>
+  <div class="qcard learn" style="--c:var(--m4)"><span class="tag">${L.ico} ${L.name} · ${L.th}</span>
+    <div class="lpic" aria-hidden="true">${pic}</div>
+    <h2 class="q">${esc(en)}</h2><p class="lth">${esc(th)}</p>
+    <div class="row"><button class="say" data-act="learn-say" data-l="en">🔊 English</button><button class="say" data-act="learn-say" data-l="th">🔊 ภาษาไทย</button></div>
+    <div class="row lnav"><button class="ghost" data-act="learn-go" data-d="-1" ${S.li?'':'disabled'}>← ก่อนหน้า</button>${S.li+1<n?'<button class="next" data-act="learn-go" data-d="1">ต่อไป →</button>':'<button class="next" data-act="home">อ่านจบแล้ว ไปเล่นเกม</button>'}</div></div>`;
+}
+
 /* ===================== CHALLENGES: Rush, Daily mission, combo, crowns ===================== */
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const yesterdayKey=()=>dayKey(new Date(Date.now()-864e5));
 function seeded(seed,fn){ const old=Math.random; let a=seed>>>0; Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}; try{return fn();}finally{Math.random=old;} }
 function mixQs(n){ const out=[]; Object.entries(MODES).forEach(([k,m])=>{ if(m.special) return; try{ m.build().forEach(q=>{ if(q.type==='mc'&&!q.passage) out.push(Object.assign({},q,{_th:!!m.th,_s:subj(m)})); }); }catch(e){} }); return take(out,n); }
-function dailyQs(){ return seeded(+dayKey().replace(/-/g,''),()=>{ const pool=mixQs(500), want={en:2,th:2,math:1,mu:1}, out=[]; Object.keys(want).forEach(k=>out.push(...pool.filter(q=>q._s===k).slice(0,want[k]))); return shuffle(out); }); }
+function dailyQs(){ return seeded(+dayKey().replace(/-/g,''),()=>{ const pool=mixQs(500), want={en:1,th:2,math:1,mu:1,sci:1}, out=[]; Object.keys(want).forEach(k=>out.push(...pool.filter(q=>q._s===k).slice(0,want[k]))); return shuffle(out); }); }
 MODES.rush={special:true,rush:true,name:'Safari Rush',sub:'60 วินาที ตอบให้ไว ผิดเสียเวลา 5 วินาที',ico:'⏱️',c:'var(--m1)',build:()=>mixQs(80)};
 MODES.daily={special:true,daily:true,name:'ภารกิจวันนี้',sub:'6 ข้อ ทุกวิชา เปลี่ยนใหม่ทุกวัน',ico:'🎯',c:'var(--m2)',build:()=>dailyQs()};
 function dailyStreak(){ const t=dayKey(); if(save.lastDay===t) return 0; save.streak=save.lastDay===yesterdayKey()?(save.streak||0)+1:1; save.lastDay=t; save.bestStreak=Math.max(save.bestStreak||0,save.streak); const b=[3,5,7,10,14,21,30].includes(save.streak)?2:0; if(b) save.stars['streak:'+save.streak]=b; return b; }
@@ -893,7 +1046,7 @@ function viewKeys(q){
 }
 
 /* ===================== STATE & SCREENS ===================== */
-const S = {screen:'home', note:'', confirmReset:false, subject:['th','mu','math'].includes(save.subject)?save.subject:'en'};
+const S = {screen:'home', note:'', confirmReset:false, subject:['th','mu','math','sci'].includes(save.subject)?save.subject:'en'};
 let G = null;
 
 function stars(n){ return '★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>'; }
@@ -910,10 +1063,11 @@ function viewHome(){
   const tab = (s,l) => `<button class="tab ${sj===s?'on':''}" role="tab" aria-selected="${sj===s}" data-act="subject" data-s="${s}">${l}</button>`;
   const top = sj==='th' ? '<div class="countdown"><span>ภาษาพาที ป.2 · ชุดภาษาเพื่อชีวิต<br>บทที่ 6 มีน้ำใจ · 7 นักคิดสมองใส · 8 โลกร้อน</span></div>'
     : sj==='math' ? '<div class="countdown"><span>Mathematics · Primary 2 · Unit 9 Division<br>Division · Fact Families · Grouping · Word Problems</span></div>'
+    : sj==='sci' ? `<div class="countdown"><span>Science · Primary 2<br>Life of Plants · Weather and Seasons</span></div><div class="grid">${Object.entries(SCI_LESSONS).map(([k,L])=>`<button class="mode lesson" style="--c:var(--m4)" data-act="learn" data-k="${k}"><span class="ico" aria-hidden="true">📖${L.ico}</span><h2>อ่านก่อนเล่น: ${L.th}</h2><p>${L.name} · ${L.cards.length} การ์ด มีเสียงอ่าน</p></button>`).join('')}</div>`
     : sj==='mu' ? `<div class="herobanner">${heroSVG(hh,'happy')}<div><b>สวัสดี ${esc(hh.name||'นักดนตรีตัวน้อย')}!</b><span>🏆 ระดับ ${RANK(totalStars())} · เล่นเกมเพื่อสะสมดาว แล้วปลดล็อกตัวละครและของตกแต่งใหม่</span><div class="row"><button class="add" data-act="hero">ตกแต่งตัวละคร</button><button class="ghost" data-act="city">🏙️ สร้างเมือง</button></div></div></div>`
     : `<div class="countdown">${cd}</div>`;
   return `${S.note?`<div class="note" role="status">${esc(S.note)}</div>`:''}
-  <div class="tabs" role="tablist">${tab('en','English')}${tab('th','ภาษาไทย')}${tab('math','คณิต')}${tab('mu','ดนตรี')}</div>
+  <div class="tabs" role="tablist">${tab('en','English')}${tab('th','ภาษาไทย')}${tab('math','คณิต')}${tab('sci','วิทย์')}${tab('mu','ดนตรี')}</div>
   ${top}
   ${challengeHTML()}
   <div class="grid">${Object.entries(MODES).filter(([k,m])=>!m.special&&subj(m)===sj).map(([k,m])=>`
@@ -941,6 +1095,7 @@ function viewPlay(){
     const passage = q.passage ? `<div class="passage"><h3>${esc(q.passage.title)}</h3>${esc(q.passage.text)}</div>` : '';
     body = `<div class="qtop"><span class="tag">${esc(q.tag)}</span>${q.say||q.passage?`<span class="row">${q.passage?`<button class="say" data-act="readpassage">${m.th?'🔊 อ่านเรื่อง':'🔊 Read story'}</button>`:''}<button class="say" data-act="speak">${m.th?'🔊 ฟังโจทย์':'🔊 Listen'}</button></span>`:''}</div>
       ${passage}
+      ${q.pic||''}
       ${q.play?'<div class="row"><button class="say" data-act="mplay">🎧 ฟังเสียง</button></div>':''}
       <h2 class="q" ${q.big?'style="font-size:clamp(26px,6vw,36px)"':''}>${blankify(q.q)}</h2>
       <div class="opts">${G.opts.map(o=>`<button class="opt ${G.picked[o]||''}" data-act="pick" data-v="${esc(o)}" ${G.picked[o]==='bad'||G.done?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
@@ -997,7 +1152,7 @@ function render(){
   const cw0=$('#cityw'); if(cw0) S.cs=[cw0.scrollLeft,cw0.scrollTop];
   $('#total').textContent = '★ ' + totalStars() + ' · 🪙 ' + coinBal();
   $('#mute').textContent = save.mute ? 'Sound off' : 'Sound on'; setCloud();
-  app.innerHTML = {home:viewHome,play:viewPlay,result:viewResult,parent:viewParent,hero:viewHero,city:viewCity}[S.screen]();
+  app.innerHTML = {home:viewHome,learn:viewLearn,play:viewPlay,result:viewResult,parent:viewParent,hero:viewHero,city:viewCity}[S.screen]();
   if(S.screen==='city') cityAfter(); else animStop();
 }
 
@@ -1148,7 +1303,10 @@ const onClick = e => {
   if(act==='next') return nextQ();
   if(act==='speak'){ return say(q.type==='spell'?q.w:q.q, isTh()?'th-TH':undefined); }
   if(act==='readpassage'){ return say(q.passage.text, isTh()?'th-TH':undefined); }
-  if(act==='subject'){ S.subject=['th','mu','math'].includes(b.dataset.s)?b.dataset.s:'en'; save.subject=S.subject; persist(); return render(); }
+  if(act==='subject'){ S.subject=['th','mu','math','sci'].includes(b.dataset.s)?b.dataset.s:'en'; save.subject=S.subject; persist(); return render(); }
+  if(act==='learn'){ S.lesson=b.dataset.k; S.li=0; S.screen='learn'; render(); window.scrollTo(0,0); return; }
+  if(act==='learn-go'){ try{speechSynthesis.cancel();}catch(_){} S.li=Math.max(0,Math.min(SCI_LESSONS[S.lesson].cards.length-1,S.li+ +b.dataset.d)); render(); window.scrollTo(0,0); return; }
+  if(act==='learn-say'){ const c=SCI_LESSONS[S.lesson].cards[S.li]; return b.dataset.l==='th'?say(c[2],'th-TH'):say(c[1]); }
   if(act==='mplay'){ return mplay(q.play); }
   if(act==='listen'){ if(q.type==='song') playMelody(q.notes); else mtone(FREQ[q.a],0,.9,.25); return; }
   if(act==='hint'){ G.hint=!G.hint; return render(); }
